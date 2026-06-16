@@ -1,0 +1,483 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [postgis]
+}
+
+enum RoleName {
+  GUEST
+  USER
+  MODERATOR
+  ADMIN
+}
+
+enum PriceStatus {
+  PUBLISHED
+  PENDING_REVIEW
+  CONFIRMED
+  REJECTED
+  EXPIRED
+}
+
+enum ComplaintStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+enum BannerType {
+  BEST_PRICE_NEARBY
+  BETTER_RATING_ALTERNATIVE
+  SAVING_OPPORTUNITY
+  FAVORITE_STATION_PRICE_CHANGED
+  OLD_PRICE_UPDATE_REQUEST
+  FUEL_CONSUMPTION_INCREASED
+  ACHIEVEMENT_UNLOCKED
+  PARTNER_PROMO
+  PRICE_WARNING
+  MONTHLY_SPEND
+  DISTANCE_TRAVELED
+  COST_PER_KM
+  MONTHLY_SAVINGS
+  RECOMMENDATION
+}
+
+enum AnalyticsEventType {
+  STATION_OPENED
+  ROUTE_CLICKED
+  PRICE_UPDATED
+  PRICE_CONFIRMED
+  REVIEW_CREATED
+  FAVORITE_ADDED
+  BANNER_CLICKED
+  FUEL_ENTRY_CREATED
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String?  @unique
+  passwordHash  String?  @map("password_hash")
+  displayName   String?  @map("display_name")
+  avatarUrl     String?  @map("avatar_url")
+  googleId      String?  @unique @map("google_id")
+  appleId       String?  @unique @map("apple_id")
+  isBlocked     Boolean  @default(false) @map("is_blocked")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  roles              UserRole[]
+  sessions           UserSession[]
+  trustScore         UserTrustScore?
+  priceReports       PriceReport[]
+  priceConfirmations PriceConfirmation[]
+  reviews            Review[]
+  favorites          Favorite[]
+  cars               Car[]
+  fuelEntries        FuelEntry[]
+  achievements       UserAchievement[]
+  bannerSettings     UserBannerSettings?
+  devices            UserDevice[]
+  notificationSettings NotificationSettings?
+  notifications      NotificationLog[]
+  complaints         Complaint[]
+  analyticsEvents    AnalyticsEvent[]
+
+  @@map("users")
+}
+
+model Role {
+  id   String   @id @default(uuid())
+  name RoleName @unique
+
+  users UserRole[]
+
+  @@map("roles")
+}
+
+model UserRole {
+  userId String @map("user_id")
+  roleId String @map("role_id")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model UserSession {
+  id               String   @id @default(uuid())
+  userId           String   @map("user_id")
+  refreshTokenHash String   @map("refresh_token_hash")
+  expiresAt        DateTime @map("expires_at")
+  createdAt        DateTime @default(now()) @map("created_at")
+  revokedAt        DateTime? @map("revoked_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("user_sessions")
+}
+
+model UserTrustScore {
+  userId    String @id @map("user_id")
+  score     Int    @default(50)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_trust_scores")
+}
+
+model FuelType {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  nameRu    String   @map("name_ru")
+  nameEn    String   @map("name_en")
+  nameHy    String   @map("name_hy")
+  unit      String   @default("liter")
+  isActive  Boolean  @default(true) @map("is_active")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  stationFuels  StationFuel[]
+  priceReports  PriceReport[]
+  fuelEntries   FuelEntry[]
+  cars          Car[]
+
+  @@map("fuel_types")
+}
+
+model Brand {
+  id   String @id @default(uuid())
+  name String @unique
+  logoUrl String? @map("logo_url")
+
+  stations Station[]
+
+  @@map("brands")
+}
+
+model Station {
+  id           String   @id @default(uuid())
+  brandId      String?  @map("brand_id")
+  name         String
+  address      String
+  latitude     Float
+  longitude    Float
+  openingHours Json?    @map("opening_hours")
+  status       String   @default("active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  brand        Brand?        @relation(fields: [brandId], references: [id])
+  fuels        StationFuel[]
+  priceReports PriceReport[]
+  reviews      Review[]
+  favorites    Favorite[]
+  fuelEntries  FuelEntry[]
+
+  @@index([latitude, longitude])
+  @@map("stations")
+}
+
+model StationFuel {
+  stationId  String @map("station_id")
+  fuelTypeId String @map("fuel_type_id")
+
+  station  Station  @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  fuelType FuelType @relation(fields: [fuelTypeId], references: [id], onDelete: Cascade)
+
+  @@id([stationId, fuelTypeId])
+  @@map("station_fuels")
+}
+
+model PriceReport {
+  id             String      @id @default(uuid())
+  stationId      String      @map("station_id")
+  fuelTypeId     String      @map("fuel_type_id")
+  userId         String      @map("user_id")
+  price          Decimal     @db.Decimal(10, 2)
+  unit           String      @default("AMD/liter")
+  status         PriceStatus @default(PENDING_REVIEW)
+  photoUrl       String?     @map("photo_url")
+  comment        String?
+  reportedAt     DateTime    @default(now()) @map("reported_at")
+  verifiedAt     DateTime?   @map("verified_at")
+  rejectedReason String?     @map("rejected_reason")
+
+  station       Station              @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  fuelType      FuelType             @relation(fields: [fuelTypeId], references: [id])
+  user          User                 @relation(fields: [userId], references: [id])
+  confirmations PriceConfirmation[]
+  moderationCases PriceModerationCase[]
+
+  @@index([stationId, fuelTypeId, status])
+  @@map("price_reports")
+}
+
+model PriceConfirmation {
+  id            String   @id @default(uuid())
+  priceReportId String   @map("price_report_id")
+  userId        String   @map("user_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  priceReport PriceReport @relation(fields: [priceReportId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id])
+
+  @@unique([priceReportId, userId])
+  @@map("price_confirmations")
+}
+
+model PriceModerationCase {
+  id            String   @id @default(uuid())
+  priceReportId String   @map("price_report_id")
+  status        String   @default("open")
+  resolvedById  String?  @map("resolved_by_id")
+  resolvedAt    DateTime? @map("resolved_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  priceReport PriceReport @relation(fields: [priceReportId], references: [id], onDelete: Cascade)
+
+  @@map("price_moderation_cases")
+}
+
+model Review {
+  id          String   @id @default(uuid())
+  stationId   String   @map("station_id")
+  userId      String   @map("user_id")
+  quality     Int
+  service     Int
+  cleanliness Int
+  speed       Int
+  price       Int
+  overall     Int
+  text        String?
+  views       Int      @default(0)
+  likes       Int      @default(0)
+  isHidden    Boolean  @default(false) @map("is_hidden")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  station    Station       @relation(fields: [stationId], references: [id], onDelete: Cascade)
+  user       User          @relation(fields: [userId], references: [id])
+  photos     ReviewPhoto[]
+  complaints Complaint[]
+
+  @@index([stationId])
+  @@map("reviews")
+}
+
+model ReviewPhoto {
+  id       String @id @default(uuid())
+  reviewId String @map("review_id")
+  url      String
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@map("review_photos")
+}
+
+model Complaint {
+  id        String          @id @default(uuid())
+  userId    String          @map("user_id")
+  reviewId  String?         @map("review_id")
+  priceReportId String?     @map("price_report_id")
+  reason    String
+  status    ComplaintStatus @default(OPEN)
+  createdAt DateTime        @default(now()) @map("created_at")
+
+  user   User    @relation(fields: [userId], references: [id])
+  review Review? @relation(fields: [reviewId], references: [id])
+
+  @@map("complaints")
+}
+
+model Favorite {
+  userId    String   @map("user_id")
+  stationId String   @map("station_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  station Station @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, stationId])
+  @@map("favorites")
+}
+
+model Car {
+  id                  String   @id @default(uuid())
+  userId              String   @map("user_id")
+  make                String
+  model               String
+  year                Int?
+  fuelTypeId          String?  @map("fuel_type_id")
+  tankVolume          Float?   @map("tank_volume")
+  averageConsumption  Float?   @map("average_consumption")
+  plateNumber         String?  @map("plate_number")
+  photoUrl            String?  @map("photo_url")
+  isActive            Boolean  @default(false) @map("is_active")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fuelType    FuelType?    @relation(fields: [fuelTypeId], references: [id])
+  fuelEntries FuelEntry[]
+
+  @@index([userId])
+  @@map("cars")
+}
+
+model FuelEntry {
+  id                  String   @id @default(uuid())
+  userId              String   @map("user_id")
+  carId               String   @map("car_id")
+  stationId           String?  @map("station_id")
+  fuelTypeId          String   @map("fuel_type_id")
+  pricePerUnit        Decimal  @map("price_per_unit") @db.Decimal(10, 2)
+  quantity            Decimal  @db.Decimal(10, 3)
+  totalAmount         Decimal  @map("total_amount") @db.Decimal(12, 2)
+  odometer            Int
+  distanceSinceLast   Float?   @map("distance_since_last")
+  consumptionPer100   Float?   @map("consumption_per_100")
+  costPerKm           Float?   @map("cost_per_km")
+  costPer100Km        Float?   @map("cost_per_100km")
+  receiptPhotoUrl     String?  @map("receipt_photo_url")
+  comment             String?
+  filledAt            DateTime @map("filled_at")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  car      Car      @relation(fields: [carId], references: [id], onDelete: Cascade)
+  station  Station? @relation(fields: [stationId], references: [id])
+  fuelType FuelType @relation(fields: [fuelTypeId], references: [id])
+
+  @@index([userId, carId, filledAt])
+  @@map("fuel_entries")
+}
+
+model Achievement {
+  id          String @id @default(uuid())
+  code        String @unique
+  titleRu     String @map("title_ru")
+  titleEn     String @map("title_en")
+  titleHy     String @map("title_hy")
+  descriptionRu String @map("description_ru")
+  descriptionEn String @map("description_en")
+  descriptionHy String @map("description_hy")
+  iconUrl     String? @map("icon_url")
+  threshold   Int?
+
+  users UserAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  userId        String   @map("user_id")
+  achievementId String   @map("achievement_id")
+  unlockedAt    DateTime @default(now()) @map("unlocked_at")
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@id([userId, achievementId])
+  @@map("user_achievements")
+}
+
+model UserBannerSettings {
+  userId                  String  @id @map("user_id")
+  usefulBanners           Boolean @default(true) @map("useful_banners")
+  bestPriceBanners        Boolean @default(true) @map("best_price_banners")
+  savingsBanners          Boolean @default(true) @map("savings_banners")
+  achievementBanners      Boolean @default(true) @map("achievement_banners")
+  partnerBanners          Boolean @default(true) @map("partner_banners")
+  pushNotifications       Boolean @default(true) @map("push_notifications")
+  personalRecommendations Boolean @default(true) @map("personal_recommendations")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_banner_settings")
+}
+
+model UserDevice {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  fcmToken  String   @map("fcm_token")
+  platform  String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, fcmToken])
+  @@map("user_devices")
+}
+
+model NotificationSettings {
+  userId              String  @id @map("user_id")
+  priceChanged        Boolean @default(true) @map("price_changed")
+  cheapAlternative    Boolean @default(true) @map("cheap_alternative")
+  favoritePriceDrop   Boolean @default(true) @map("favorite_price_drop")
+  priceStale          Boolean @default(true) @map("price_stale")
+  reviewPopular       Boolean @default(true) @map("review_popular")
+  priceConfirmed      Boolean @default(true) @map("price_confirmed")
+  priceRejected       Boolean @default(true) @map("price_rejected")
+  achievement         Boolean @default(true)
+  nearbyDeal          Boolean @default(true) @map("nearby_deal")
+  fuelJournalReminder Boolean @default(true) @map("fuel_journal_reminder")
+  consumptionAlert    Boolean @default(true) @map("consumption_alert")
+  savingsOpportunity  Boolean @default(true) @map("savings_opportunity")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_settings")
+}
+
+model NotificationLog {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  type      String
+  title     String
+  body      String
+  payload   Json?
+  sentAt    DateTime @default(now()) @map("sent_at")
+  status    String   @default("sent")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, sentAt])
+  @@map("notification_logs")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?  @map("actor_id")
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+model AnalyticsEvent {
+  id        String             @id @default(uuid())
+  userId    String?            @map("user_id")
+  type      AnalyticsEventType
+  payload   Json?
+  createdAt DateTime           @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([type, createdAt])
+  @@map("analytics_events")
+}

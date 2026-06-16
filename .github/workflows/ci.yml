@@ -1,0 +1,178 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: fuelmate
+          POSTGRES_PASSWORD: fuelmate
+          POSTGRES_DB: fuelmate
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fuelmate"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Generate Prisma client
+        working-directory: apps/api
+        run: npx prisma generate
+
+      - name: Run migrations
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://fuelmate:fuelmate@localhost:5432/fuelmate?schema=public
+        run: npx prisma migrate deploy
+
+      - name: PostGIS setup
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://fuelmate:fuelmate@localhost:5432/fuelmate?schema=public
+        run: |
+          npx prisma db execute --schema prisma/schema.prisma --file prisma/postgis.sql
+
+      - name: Unit tests
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://fuelmate:fuelmate@localhost:5432/fuelmate?schema=public
+          REDIS_URL: redis://localhost:6379
+          JWT_SECRET: test-secret
+        run: npm run test:unit
+
+      - name: E2E stage tests
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://fuelmate:fuelmate@localhost:5432/fuelmate?schema=public
+          REDIS_URL: redis://localhost:6379
+          JWT_SECRET: test-secret
+        run: npm run test:e2e
+
+      - name: Build API
+        working-directory: apps/api
+        run: npm run build
+
+  admin-e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: fuelmate
+          POSTGRES_PASSWORD: fuelmate
+          POSTGRES_DB: fuelmate
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fuelmate"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm install
+
+      - name: Build API
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://fuelmate:fuelmate@localhost:5432/fuelmate?schema=public
+        run: |
+          npx prisma generate
+          npm run build
+
+      - name: Build admin
+        working-directory: apps/admin
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:3000/api/v1
+        run: npm run build
+
+      - name: Install Playwright
+        working-directory: apps/admin
+        run: npx playwright install chromium --with-deps
+
+      - name: Playwright stage 13 tests
+        working-directory: apps/admin
+        env:
+          DATABASE_URL: postgresql://fuelmate:fuelmate@localhost:5432/fuelmate?schema=public
+          REDIS_URL: redis://localhost:6379
+          JWT_SECRET: test-secret
+          CI: 'true'
+        run: npm run test:e2e
+
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.24.5'
+
+      - name: Flutter analyze and test
+        working-directory: apps/mobile
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+  admin-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm install
+      - run: npm run build --workspace=apps/admin
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API Docker image
+        run: docker build -f infra/docker/Dockerfile.api -t fuelmate-api .

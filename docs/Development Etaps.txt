@@ -1,0 +1,758 @@
+Этап 1. Auth, users, roles
+Цель
+
+Сделать регистрацию, вход, refresh token, logout, профиль и роли.
+
+Что делаем
+регистрация;
+login;
+refresh token;
+logout;
+profile;
+роли: guest, user, moderator, admin;
+JWT access token;
+refresh token hash;
+password hash через Argon2id;
+basic rate limit.
+Test Data
+user@test.com / User123456
+moderator@test.com / Moderator123456
+admin@test.com / Admin123456
+Autotests
+
+Unit:
+
+password hashing works;
+token generation works;
+refresh token rotation works.
+
+API tests:
+
+POST /auth/register
+POST /auth/login
+POST /auth/refresh
+GET /users/me
+POST /auth/logout
+
+Expected results:
+
+valid login -> 200
+wrong password -> 401
+user opens admin endpoint -> 403
+expired access token + valid refresh -> new access token
+logout -> refresh token invalid
+Переход дальше
+
+Продолжаем только если auth работает стабильно и роли правильно ограничивают доступ.
+
+Этап 2. Fuel types и базовый справочник
+Цель
+
+Сделать управляемые типы топлива.
+
+Что делаем
+таблица fuel_types;
+CRUD для admin;
+публичный список типов топлива;
+seed-данные.
+Test Data
+AI-92
+AI-95
+AI-98
+Diesel
+Gas
+Methane
+CNG
+LPG
+EV
+Autotests
+GET /fuel-types
+POST /admin/fuel-types
+PATCH /admin/fuel-types/:id
+DELETE /admin/fuel-types/:id
+
+Expected results:
+
+guest can read fuel types
+user cannot create fuel type
+admin can create fuel type
+duplicate code is rejected
+Переход дальше
+
+Идём дальше, если типы топлива можно безопасно добавлять из админки, не меняя код.
+
+Этап 3. Заправки и карта
+Цель
+
+Сделать базу заправок, карту, список рядом и фильтры.
+
+Что делаем
+
+Backend:
+
+stations;
+координаты;
+PostGIS;
+поиск по радиусу;
+фильтр по топливу;
+фильтр по бренду;
+фильтр по рейтингу;
+сортировка по расстоянию.
+
+Mobile:
+
+экран карты;
+список ближайших заправок;
+карточка заправки;
+skeleton loading;
+empty state;
+error state.
+Test Data
+
+Создать 20 тестовых заправок:
+
+Yerevan Center Fuel 1
+Yerevan Center Fuel 2
+Abovyan Fuel
+Gyumri Fuel
+Vanadzor Fuel
+
+У каждой:
+
+latitude
+longitude
+brand
+opening_hours
+available fuel types
+Autotests
+
+Backend:
+
+GET /stations?lat=40.1772&lng=44.5035&radius=5000
+GET /stations/:id
+GET /stations?fuelType=AI95
+
+Expected results:
+
+returns only stations inside radius
+distance is calculated
+stations are sorted by distance
+invalid coordinates -> 400
+
+Mobile widget tests:
+
+map screen shows loading
+map screen shows stations
+station card opens after tap
+filter chip changes selected fuel type
+Переход дальше
+
+Продолжаем, если пользователь может открыть карту, увидеть заправки рядом и открыть карточку.
+
+Этап 4. Цены на топливо
+Цель
+
+Сделать обновление цен пользователями.
+
+Что делаем
+пользователь отправляет цену;
+цена получает статус;
+сохраняется история цен;
+карточка заправки показывает актуальную цену;
+цена имеет возраст данных;
+API возвращает статус достоверности.
+Статусы
+published
+pending_review
+confirmed
+rejected
+expired
+Test Data
+Station A:
+AI-95 old price: 470 AMD
+AI-95 new normal price: 475 AMD
+AI-95 suspicious price: 150 AMD
+Autotests
+POST /stations/:id/prices
+GET /stations/:id/prices/current
+GET /prices/history
+
+Expected results:
+
+normal price from trusted user -> published
+suspicious price -> pending_review
+price with invalid fuel type -> 400
+guest cannot submit price -> 401
+Переход дальше
+
+Продолжаем, если цена правильно сохраняется, показывается в карточке и проходит первичную проверку.
+
+Этап 5. Автоматическая проверка цены
+Цель
+
+Сделать trust logic и базовую антиспам-проверку.
+
+Что проверяем
+отличие от средней цены по району;
+отличие от прошлой цены;
+рейтинг пользователя;
+наличие фото;
+частота обновлений;
+количество жалоб;
+возраст данных.
+Пример правил
+если цена отличается больше чем на 20% -> pending_review
+если пользователь trust_score > 80 и отличие < 5% -> published
+если пользователь часто отправляет rejected prices -> pending_review
+если цена старая больше 48 часов -> expired
+Test Data
+trusted_user trust_score = 90
+new_user trust_score = 30
+bad_user trust_score = 5
+Autotests
+
+Unit tests:
+
+normal price should be published
+suspicious price should be pending_review
+bad user price should be pending_review
+old price should become expired
+
+Expected result:
+
+all price decisions are predictable and logged
+Переход дальше
+
+Идём дальше только если логика модерации покрыта unit-тестами.
+
+Этап 6. Модерация
+Цель
+
+Сделать инструменты для moderator/admin.
+
+Что делаем
+список спорных цен;
+approve;
+reject;
+причина отклонения;
+жалобы;
+audit log;
+уведомление пользователю.
+Test Data
+price_report_1 pending_review
+price_report_2 pending_review
+complaint_1
+Autotests
+GET /moderation/prices
+POST /moderation/prices/:id/approve
+POST /moderation/prices/:id/reject
+
+Expected results:
+
+moderator can approve
+moderator can reject with reason
+user cannot moderate
+approved price becomes confirmed
+rejected price is not shown as current
+audit log is created
+Переход дальше
+
+Продолжаем, если модератор может контролировать качество данных.
+
+Этап 7. Reviews, ratings, favorites
+Цель
+
+Добавить отзывы, оценки и избранное.
+
+Что делаем
+отзыв;
+рейтинг по критериям;
+общий рейтинг заправки;
+жалоба на отзыв;
+избранные заправки.
+Test Data
+review:
+quality: 5
+service: 4
+cleanliness: 4
+speed: 5
+price: 3
+overall: 4
+Autotests
+POST /stations/:id/reviews
+GET /stations/:id/reviews
+POST /reviews/:id/report
+POST /favorites/stations/:id
+DELETE /favorites/stations/:id
+
+Expected results:
+
+rating recalculates after review
+user cannot review same station too many times
+reported review creates moderation case
+favorite appears in profile
+Переход дальше
+
+Идём дальше, если карточка заправки уже даёт нормальную картину: цена + рейтинг + отзывы + избранное.
+
+Этап 8. Автомобили пользователя
+Цель
+
+Сделать раздел “Мой автомобиль”.
+
+Что делаем
+добавить автомобиль;
+редактировать автомобиль;
+удалить автомобиль;
+выбрать активный автомобиль;
+поддержка нескольких авто в будущем.
+Test Data
+Toyota Camry 2018
+fuel_type = AI-95
+tank_volume = 60
+average_consumption = 9.5
+Autotests
+POST /cars
+GET /cars
+PATCH /cars/:id
+DELETE /cars/:id
+POST /cars/:id/set-active
+
+Expected results:
+
+user sees only own cars
+active car changes correctly
+deleted car is not used in new fuel entries
+Переход дальше
+
+Продолжаем, если пользователь может создать машину и выбрать её для журнала.
+
+Этап 9. Топливный журнал
+Цель
+
+Сделать главную личную аналитику пользователя.
+
+Что делаем
+добавить заправку;
+связать с автомобилем;
+связать с заправкой или оставить без станции;
+считать distance;
+считать consumption;
+считать cost per km;
+показывать историю.
+Test Data
+
+Первая запись:
+
+odometer: 120000
+quantity: 40
+total_amount: 20000
+price_per_unit: 500
+
+Вторая запись:
+
+odometer: 120420
+quantity: 38
+total_amount: 19000
+price_per_unit: 500
+
+Expected calculations:
+
+distance_since_last = 420 km
+consumption_per_100 = 38 / 420 * 100 = 9.05
+cost_per_km = 19000 / 420 = 45.24
+cost_per_100km = 4524
+Autotests
+
+Unit:
+
+calculate distance
+calculate consumption
+calculate cost per km
+reject odometer lower than previous
+
+API:
+
+POST /fuel-entries
+GET /fuel-entries
+GET /fuel-entries/:id
+PATCH /fuel-entries/:id
+DELETE /fuel-entries/:id
+
+Expected results:
+
+first entry has no consumption
+second entry has calculated consumption
+negative distance is rejected
+user cannot access another user's entries
+Переход дальше
+
+Это один из самых важных этапов. Продолжаем только если все расчёты совпадают с test data.
+
+Этап 10. Статистика автомобиля
+Цель
+
+Сделать экран статистики.
+
+Что делаем
+расходы за месяц;
+количество заправок;
+общий пробег;
+средний расход;
+стоимость 1 км;
+стоимость 100 км;
+графики;
+базовая экономия.
+Test Data
+
+Добавить 5–10 fuel entries за разные даты:
+
+January: 3 refuels
+February: 2 refuels
+March: 4 refuels
+Autotests
+GET /cars/:id/statistics?period=month
+GET /cars/:id/statistics?period=year
+GET /cars/:id/statistics/chart?type=expenses
+
+Expected results:
+
+monthly total is correct
+average consumption is correct
+chart data is sorted by date
+empty period returns zero values
+Переход дальше
+
+Идём дальше, если статистика совпадает с ручным расчётом.
+
+Этап 11. Smart Banners
+Цель
+
+Добавить полезные баннеры без жёсткой логики в UI.
+
+Что делаем
+
+Backend должен отдавать баннеры по правилам:
+
+best_price_nearby
+better_rating_alternative
+saving_opportunity
+favorite_station_price_changed
+old_price_update_request
+fuel_consumption_increased
+achievement_unlocked
+
+Mobile просто показывает баннеры, которые пришли с API.
+
+Test Data
+user favorite station price changed
+nearby station has cheaper AI-95
+fuel consumption increased by 20%
+Autotests
+GET /banners/home
+GET /banners/profile
+PATCH /users/me/banner-settings
+
+Expected results:
+
+disabled banners are not returned
+best price banner returns cheapest nearby station
+consumption warning appears only when there is enough fuel journal data
+Переход дальше
+
+Продолжаем, если баннеры управляются с backend, а не захардкожены в Flutter.
+
+Этап 12. Push notifications
+Цель
+
+Сделать уведомления.
+
+Что делаем
+сохранить FCM token;
+отправлять notification event;
+хранить notification log;
+настройки уведомлений;
+background jobs через BullMQ.
+Test Data
+favorite station price changed
+price confirmed
+price rejected
+achievement unlocked
+Autotests
+POST /devices/fcm-token
+PATCH /notification-settings
+POST /admin/notifications/test
+
+Expected results:
+
+token saved
+disabled notification is not sent
+notification log is created
+failed notification can be retried
+Переход дальше
+
+Продолжаем, если уведомления не ломают основной flow и их можно отключить.
+
+Этап 13. Admin panel
+Цель
+
+Сделать рабочую админку.
+
+Разделы MVP
+Dashboard;
+Users;
+Stations;
+Fuel Types;
+Prices;
+Moderation;
+Reviews;
+Fuel Journal;
+Banners;
+Notifications.
+Autotests
+
+Playwright:
+
+admin can login
+admin can open stations list
+admin can approve price
+admin can reject price
+admin can create fuel type
+
+Expected results:
+
+admin flow works in browser
+regular user cannot access admin
+all admin actions create audit log
+Переход дальше
+
+Продолжаем, если админка позволяет управлять реальными данными без прямого доступа к базе.
+
+Этап 14. Analytics foundation
+Цель
+
+Заложить аналитику для будущего B2B.
+
+Что делаем
+
+Сохраняем события:
+
+station_opened
+route_clicked
+price_updated
+price_confirmed
+review_created
+favorite_added
+banner_clicked
+fuel_entry_created
+Test Data
+100 station views
+30 route clicks
+20 price updates
+10 banner clicks
+Autotests
+POST /analytics/events
+GET /admin/analytics/dashboard
+
+Expected results:
+
+events are stored anonymized
+dashboard counts are correct
+duplicate events are controlled
+private user data is not exposed
+Переход дальше
+
+Идём дальше, если аналитика не нарушает приватность и даёт полезные цифры.
+
+Этап 15. Closed beta
+Цель
+
+Проверить приложение на реальных сценариях.
+
+Что тестируем
+регистрация;
+карта;
+поиск заправки;
+открытие карточки;
+обновление цены;
+подтверждение цены;
+отзыв;
+добавление авто;
+добавление заправки в журнал;
+расчёт расхода;
+push;
+админ-модерация.
+Test Group
+10–30 пользователей
+2–3 модератора
+1 администратор
+Метрики
+app start < 2 sec
+map open < 3 sec
+station card < 1 sec
+price submit < 2 sec
+statistics open < 1 sec
+crash-free sessions > 99%
+
+Эти показатели соответствуют требованиям скорости из ТЗ: быстрый запуск, карта за 2–3 секунды, карточка до 1 секунды, отправка цены до 2 секунд и быстрая статистика.
+
+9. Общая тестовая стратегия
+Backend
+unit tests
+integration tests
+e2e tests
+database migration tests
+permission tests
+load tests
+
+Инструменты:
+
+Jest
+Supertest
+Testcontainers
+Prisma test database
+k6
+Flutter
+unit tests
+widget tests
+integration tests
+golden tests
+
+Что тестировать:
+
+calculations
+state management
+forms
+navigation
+API error states
+offline cache
+map/list behavior
+Admin
+component tests
+Playwright E2E
+permission tests
+CI/CD
+
+Каждый pull request должен запускать:
+
+backend lint
+backend unit tests
+backend e2e tests
+prisma migration check
+flutter analyze
+flutter unit tests
+flutter widget tests
+admin lint
+admin tests
+docker build check
+10. Правило перехода между этапами
+
+После каждого этапа у тебя должен быть отчёт:
+
+Stage:
+What was implemented:
+Test data:
+Tests passed:
+Tests failed:
+Bugs:
+Screenshots / logs:
+Decision:
+  - continue
+  - fix required
+  - redesign required
+
+Пример:
+
+Stage 9: Fuel Journal
+
+Implemented:
+- create fuel entry
+- calculate distance
+- calculate consumption
+- calculate cost per km
+
+Test data:
+- odometer 120000
+- odometer 120420
+- quantity 38
+- amount 19000
+
+Expected:
+- distance 420
+- consumption 9.05
+- cost per km 45.24
+
+Result:
+- distance OK
+- consumption OK
+- cost per km OK
+
+Decision:
+continue to Stage 10
+11. Что не нужно делать в первой версии
+
+Чтобы не утонуть, в MVP лучше не делать сразу:
+
+Premium
+AI-рекомендации
+B2B API
+кэшбэк
+партнёрский кабинет
+сканирование чеков
+прогноз цен
+мультиязычность
+несколько стран
+сложный ML
+
+Но архитектура должна быть готова к этому.
+
+12. Самый правильный порядок реализации
+
+Вот короткий порядок, как реально начинать:
+
+1. Repo + Docker + DB + CI
+2. Backend Auth
+3. Fuel Types
+4. Stations + Map API
+5. Flutter shell + Auth UI
+6. Flutter Map + Station Card
+7. Price Update
+8. Price Moderation
+9. Reviews + Favorites
+10. Cars
+11. Fuel Journal
+12. Statistics
+13. Smart Banners
+14. Push Notifications
+15. Admin Panel
+16. Analytics
+17. Closed Beta
+13. Первый практический шаг
+
+Начинать нужно не с Flutter UI, а с базы и API-контракта.
+
+Первый этап реализации:
+
+Создать backend NestJS + PostgreSQL + Prisma + Redis + Docker.
+Добавить healthcheck.
+Добавить Prisma schema.
+Добавить seed test data.
+Добавить GitHub Actions.
+После этого проверить, что всё запускается и тесты проходят.
+
+После этого уже можно подключать Flutter и делать первый экран.
+
+14. Как мы можем продолжить по этому плану
+
+Следующим шагом лучше сделать Этап 0 в виде конкретной задачи для Cursor/Lovable/разработчика:
+
+создать структуру проекта,
+подключить Docker,
+создать NestJS backend,
+подключить PostgreSQL,
+подключить Prisma,
+создать healthcheck,
+создать seed,
+написать первые тесты.
+
+После этого ты отправишь результат: структуру файлов, логи запуска, ошибки или скриншоты — и по этому плану можно будет идти дальше этап за этапом.

@@ -1,0 +1,26 @@
+{
+  "name": "fuelmate",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/admin",
+    "packages/contracts"
+  ],
+  "scripts": {
+    "api:dev": "npm run dev --workspace=apps/api",
+    "api:build": "npm run build --workspace=apps/api",
+    "api:test": "npm run test --workspace=apps/api",
+    "admin:dev": "npm run dev --workspace=apps/admin",
+    "admin:build": "npm run build --workspace=apps/admin",
+    "test": "npm run test:unit --workspace=apps/api && npm run test:e2e --workspace=apps/api",
+    "test:ci": "npm run test:unit --workspace=apps/api && npm run test:e2e --workspace=apps/api && npm run test:e2e --workspace=apps/admin",
+    "test:stages:report": "npx ts-node --project apps/api/tsconfig.json scripts/stage-gate-report.ts",
+    "test:load": "k6 run tests/load/scenarios/health.js",
+    "test:load:all": "k6 run tests/load/scenarios/health.js && k6 run tests/load/scenarios/stations-nearby.js && k6 run tests/load/scenarios/auth-login.js && k6 run tests/load/scenarios/prices-submit.js",
+    "docker:up": "docker compose -f infra/docker/docker-compose.yml up -d",
+    "docker:down": "docker compose -f infra/docker/docker-compose.yml down"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,345 @@
+Я разложу ТЗ на масштабируемую архитектуру, этапы разработки и контрольные точки тестирования. Сделаю так, чтобы после каждого этапа было понятно: “готово”, “есть баги” или “можно идти дальше”.
+
+Я уже вижу главный момент: это не нужно начинать сразу со всех функций из ТЗ. Правильнее сделать “ядро доверия”: карта + цены + авто/топливный журнал + модерация + тесты, а всё остальное подключать модульно.
+
+Thought for 1m 6s
+
+Ниже — план, который я бы использовал как основной roadmap разработки. Он сделан так, чтобы приложение можно было легко обновлять, масштабировать и после каждого этапа понимать: работает / не работает / что фиксить дальше.
+
+Я исхожу из твоего ТЗ: приложение должно включать карту заправок, цены на топливо, обновление цен пользователями, отзывы, рейтинг доверия, топливный журнал, расчёт пробега, расхода, стоимости 1 км, админ-панель, аналитику, уведомления и будущую монетизацию.
+
+1. Главный принцип разработки
+
+Не делаем всё сразу.
+
+Правильный подход:
+
+Сначала ядро → потом функции вокруг ядра → потом аналитика → потом монетизация.
+
+То есть MVP нужно строить не как “огромное приложение”, а как набор независимых модулей:
+
+Auth / Users
+Gas Stations
+Fuel Types
+Fuel Prices
+Price Moderation
+Reviews / Ratings
+Favorites
+Cars
+Fuel Journal
+Statistics
+Smart Banners
+Notifications
+Admin Panel
+Analytics
+Premium / Partners / B2B
+
+Так в будущем можно будет легко добавить:
+
+электрозарядки;
+новые страны;
+новые типы топлива;
+Premium;
+AI-рекомендации;
+скан чеков;
+бизнес-кабинет;
+экспорт PDF/Excel;
+партнёрские акции.
+2. Рекомендуемая архитектура
+2.1. Общая схема
+mobile app Flutter
+        |
+        | REST API / OpenAPI
+        |
+backend NestJS + Node.js
+        |
+PostgreSQL + PostGIS
+Redis
+S3 / MinIO
+Firebase Cloud Messaging
+        |
+admin panel Next.js
+
+Для production backend я бы выбрал Node.js 24 LTS, потому что на текущий момент Node.js 24 является LTS, а Node.js 26 пока Current и должен перейти в LTS позже.
+
+Backend лучше делать на NestJS, потому что он подходит для масштабируемых server-side приложений и имеет модульную архитектуру.
+
+Для SQL — PostgreSQL + Prisma ORM. Prisma официально поддерживает PostgreSQL, миграции и type-safe доступ к базе.
+
+Для карты лучше сразу заложить PostGIS, потому что приложение будет постоянно искать заправки по координатам, радиусу, расстоянию и фильтрам.
+
+3. Стек проекта
+Mobile
+Flutter
+Dart
+Riverpod или Bloc
+go_router
+Dio
+freezed
+json_serializable
+drift / SQLite
+flutter_secure_storage
+firebase_messaging
+flutter_map или google_maps_flutter
+integration_test
+
+Flutter официально делит тесты на unit tests, widget tests и integration tests, поэтому мобильную часть нужно сразу строить под эти три уровня тестирования.
+
+Backend
+Node.js 24 LTS
+NestJS
+TypeScript
+Fastify adapter
+PostgreSQL
+PostGIS
+Prisma ORM
+Redis
+BullMQ
+JWT access / refresh tokens
+Argon2id
+Swagger / OpenAPI
+Pino logger
+Docker
+GitHub Actions
+
+В NestJS нужно использовать ConfigModule для env-конфигурации и ValidationPipe для строгой проверки входящих DTO.
+
+Admin Panel
+Next.js
+React
+TypeScript
+Tailwind CSS
+shadcn/ui
+TanStack Query
+Recharts
+Playwright
+
+Для end-to-end тестов админки хорошо подходит Playwright, потому что он предназначен для надёжного E2E-тестирования современных веб-приложений.
+
+4. Структура репозитория
+
+Лучше сделать monorepo:
+
+fuel-app/
+  apps/
+    api/              # NestJS backend
+    admin/            # Next.js admin panel
+    mobile/           # Flutter app
+  packages/
+    contracts/        # OpenAPI schema / shared API types
+    docs/             # project docs
+  infra/
+    docker/
+    nginx/
+    github-actions/
+  tests/
+    e2e/
+    load/
+  README.md
+
+Flutter физически может быть отдельным проектом внутри apps/mobile, но API-контракты и документация должны жить рядом с backend.
+
+5. Backend-модули
+
+Backend нужно делать как modular monolith. Это значит: один backend-проект, но внутри он разделён на независимые модули.
+
+auth/
+users/
+roles/
+sessions/
+stations/
+fuel-types/
+prices/
+price-confirmations/
+moderation/
+reviews/
+favorites/
+cars/
+fuel-journal/
+statistics/
+banners/
+notifications/
+achievements/
+analytics/
+admin/
+files/
+audit-log/
+
+Почему не микросервисы сразу?
+
+Потому что на старте микросервисы усложнят разработку. Лучше сделать модульный монолит, но так, чтобы потом можно было вынести, например, notifications, analytics или recommendations в отдельный сервис.
+
+6. База данных: основные таблицы
+
+Минимальное ядро:
+
+users
+user_sessions
+roles
+user_roles
+
+fuel_types
+stations
+station_fuels
+
+price_reports
+price_confirmations
+price_moderation_cases
+
+reviews
+review_photos
+review_reactions
+complaints
+
+favorites
+
+cars
+fuel_entries
+
+user_trust_scores
+achievements
+user_achievements
+
+banners
+user_banner_settings
+
+notifications
+notification_logs
+
+audit_logs
+analytics_events
+
+Для карты:
+
+stations:
+  id
+  brand_id
+  name
+  address
+  latitude
+  longitude
+  location geography(Point)
+  opening_hours
+  status
+  created_at
+  updated_at
+
+Для цен:
+
+price_reports:
+  id
+  station_id
+  fuel_type_id
+  user_id
+  price
+  unit
+  status
+  source
+  photo_url
+  comment
+  reported_at
+  verified_at
+  rejected_reason
+
+Для топливного журнала:
+
+fuel_entries:
+  id
+  user_id
+  car_id
+  station_id nullable
+  fuel_type_id
+  price_per_unit
+  quantity
+  total_amount
+  odometer
+  distance_since_last
+  consumption_per_100
+  cost_per_km
+  cost_per_100km
+  receipt_photo_url
+  comment
+  filled_at
+7. Общие правила разработки
+7.1. Никакой бизнес-логики прямо в controller
+
+Плохо:
+
+controller -> сразу считает расход / рейтинг / модерацию
+
+Правильно:
+
+controller -> service -> domain logic -> repository
+7.2. Все важные действия через транзакции
+
+Например:
+
+пользователь отправил цену;
+система проверила цену;
+создан moderation case;
+обновлён рейтинг доверия;
+создано уведомление.
+
+Это должно быть одной логической операцией.
+
+7.3. Всё через DTO и validation
+
+Каждый endpoint должен иметь:
+
+request DTO;
+response DTO;
+validation;
+Swagger description;
+error format.
+7.4. Все важные действия пишем в audit log
+
+Например:
+
+admin изменил цену;
+moderator отклонил цену;
+пользователь удалил запись;
+система пересчитала trust score.
+8. Этапы разработки с тестами
+Этап 0. Подготовка проекта
+Цель
+
+Подготовить архитектуру, репозиторий, окружение и правила разработки.
+
+Что делаем
+создаём monorepo;
+создаём backend NestJS;
+создаём Flutter app;
+создаём admin Next.js;
+подключаем Docker Compose;
+добавляем PostgreSQL, Redis, MinIO;
+добавляем .env.example;
+добавляем GitHub Actions;
+добавляем Swagger;
+добавляем базовый healthcheck.
+Test Data
+DATABASE_URL=test_db
+REDIS_URL=test_redis
+MINIO_BUCKET=fuel-app-test
+Autotests
+
+Backend:
+
+GET /health
+
+Expected result:
+
+{
+  "status": "ok",
+  "database": "connected",
+  "redis": "connected"
+}
+Переход дальше
+
+Продолжаем только если:
+
+backend запускается;
+mobile запускается на emulator;
+admin запускается;
+Docker Compose работает;
+healthcheck проходит;
+CI зелёный.

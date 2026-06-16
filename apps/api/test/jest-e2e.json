@@ -1,0 +1,15 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": ".",
+  "preset": "ts-jest",
+  "testEnvironment": "node",
+  "testRegex": "(health|stages/stage-.*)\\.e2e-spec\\.ts$",
+  "transform": {
+    "^.+\\.(t|j)s$": "ts-jest"
+  },
+  "globalSetup": "<rootDir>/setup/global-setup.ts",
+  "setupFilesAfterEnv": ["<rootDir>/setup/jest-e2e.setup.ts"],
+  "testTimeout": 30000,
+  "maxWorkers": 1,
+  "forceExit": true
+}

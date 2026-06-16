@@ -1,0 +1,77 @@
+name: Load Tests
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: fuelmate
+          POSTGRES_PASSWORD: fuelmate
+          POSTGRES_DB: fuelmate
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fuelmate"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build and start API
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://fuelmate:fuelmate@localhost:5432/fuelmate?schema=public
+          REDIS_URL: redis://localhost:6379
+          JWT_SECRET: test-secret
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+          npx prisma db execute --schema prisma/schema.prisma --file prisma/postgis.sql
+          npx prisma db seed
+          npm run build
+          node dist/src/main.js &
+          sleep 5
+          curl -f http://localhost:3000/api/v1/health
+
+      - name: Install k6
+        run: |
+          sudo gpg -k
+          sudo gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
+          echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
+          sudo apt-get update
+          sudo apt-get install k6
+
+      - name: Run load scenarios
+        env:
+          BASE_URL: http://localhost:3000
+        run: |
+          k6 run tests/load/scenarios/health.js
+          k6 run tests/load/scenarios/stations-nearby.js
+          k6 run tests/load/scenarios/auth-login.js
+          k6 run tests/load/scenarios/prices-submit.js
