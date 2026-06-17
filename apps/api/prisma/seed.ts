@@ -188,22 +188,8 @@ async function main() {
           data: [
             { stationId: station.id, fuelTypeId: ai95.id, userId: user.id, price: 470, status: PriceStatus.PUBLISHED },
             { stationId: station.id, fuelTypeId: ai95.id, userId: user.id, price: 475, status: PriceStatus.PUBLISHED },
-            { stationId: station.id, fuelTypeId: ai95.id, userId: user.id, price: 150, status: PriceStatus.PENDING_REVIEW },
           ],
         });
-        const pending = await prisma.priceReport.findFirst({
-          where: { stationId: station.id, status: PriceStatus.PENDING_REVIEW },
-        });
-        if (pending) {
-          const existingCase = await prisma.priceModerationCase.findFirst({
-            where: { priceReportId: pending.id },
-          });
-          if (!existingCase) {
-            await prisma.priceModerationCase.create({
-              data: { priceReportId: pending.id, status: 'open' },
-            });
-          }
-        }
       }
     }
 
@@ -212,7 +198,7 @@ async function main() {
         where: { stationId: station.id, fuelTypeId: ai95.id },
       });
       if (existing === 0) {
-        await prisma.priceReport.create({
+        const pendingReport = await prisma.priceReport.create({
           data: {
             stationId: station.id,
             fuelTypeId: ai95.id,
@@ -221,6 +207,14 @@ async function main() {
             status: PriceStatus.PENDING_REVIEW,
           },
         });
+        const existingCase = await prisma.priceModerationCase.findFirst({
+          where: { priceReportId: pendingReport.id },
+        });
+        if (!existingCase) {
+          await prisma.priceModerationCase.create({
+            data: { priceReportId: pendingReport.id, status: 'open' },
+          });
+        }
       }
     }
   }

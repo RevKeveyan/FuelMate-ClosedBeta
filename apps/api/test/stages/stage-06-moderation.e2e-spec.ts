@@ -33,8 +33,12 @@ describe('Stage 06: Moderation (e2e)', () => {
   });
 
   it('POST /moderation/prices/:id/approve updates status and audit log', async () => {
+    const station2Id = await getSeededStationId('Yerevan Center Fuel 2');
     const pending = await prisma.priceReport.findFirst({
-      where: { status: PriceStatus.PENDING_REVIEW },
+      where: {
+        status: PriceStatus.PENDING_REVIEW,
+        stationId: station2Id,
+      },
       orderBy: { reportedAt: 'asc' },
     });
     expect(pending).toBeTruthy();
