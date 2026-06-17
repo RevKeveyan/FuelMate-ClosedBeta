@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../auth/providers/auth_provider.dart';
-import '../../auth/screens/login_screen.dart';
-import '../../profile/screens/profile_screen.dart';
-import '../../stations/screens/map_screen.dart';
-import '../../stations/screens/station_detail_screen.dart';
+import '../../features/auth/providers/auth_provider.dart';
+import '../../features/auth/screens/login_screen.dart';
+import '../../features/profile/screens/profile_screen.dart';
+import '../../features/stations/screens/map_screen.dart';
+import '../../features/stations/screens/station_detail_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final auth = ref.watch(authProvider);

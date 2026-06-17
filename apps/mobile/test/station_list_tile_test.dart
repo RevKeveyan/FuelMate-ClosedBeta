@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fuelmate_mobile/features/stations/widgets/station_list_tile.dart';
 import 'package:fuelmate_mobile/features/stations/providers/stations_provider.dart';
 

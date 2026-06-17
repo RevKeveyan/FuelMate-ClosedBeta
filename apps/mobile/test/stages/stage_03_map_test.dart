@@ -6,7 +6,7 @@ import '../helpers/mock_dio.dart';
 void main() {
   test('StationsNotifier loads nearby stations from API', () async {
     final dio = createMockDio({
-      'GET /stations': (options) => jsonResponse(options, [
+      'GET /stations': (options) async => jsonResponse(options, [
         {
           'id': 'station-1',
           'name': 'Yerevan Center Fuel 1',

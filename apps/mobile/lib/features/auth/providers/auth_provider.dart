@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../core/network/dio_provider.dart';
-import '../../core/storage/token_storage.dart';
+import '../../../core/network/dio_provider.dart';
+import '../../../core/storage/token_storage.dart';
 
 class AuthState {
   const AuthState({this.isAuthenticated = false, this.isGuest = true, this.isLoading = false});
