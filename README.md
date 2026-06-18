@@ -115,6 +115,17 @@ flutter pub get
 flutter run
 ```
 
+**Android setup (Yandex MapKit):**
+
+1. Copy `apps/mobile/android/local.properties.example` to `apps/mobile/android/local.properties`
+2. Set `sdk.dir` to your Android SDK path (`flutter doctor -v`)
+3. Get a [MapKit Mobile SDK](https://developer.tech.yandex.ru/services/) API key and set `yandex.mapkit.api.key=` in `local.properties`
+4. `flutter clean && flutter pub get && flutter run`
+
+Requires Android SDK 36+ (`compileSdk 36` is set in Gradle). minSdk is 26 (Yandex MapKit).
+
+The app builds without a MapKit key; the map screen needs a valid key to render tiles.
+
 Default API URL for Android emulator: `http://10.0.2.2:3005/api/v1`.
 
 Physical device or iOS simulator:
