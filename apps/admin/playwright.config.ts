@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const apiPort = process.env.API_PORT ?? '3000';
+const apiPort = process.env.API_PORT ?? '3005';
 const adminPort = process.env.ADMIN_PORT ?? '3001';
 
 export default defineConfig({

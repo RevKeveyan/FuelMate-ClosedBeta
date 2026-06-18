@@ -39,9 +39,9 @@ Services:
 
 | Service    | URL |
 |------------|-----|
-| API        | http://localhost:3000/api/v1 |
-| Health     | http://localhost:3000/api/v1/health |
-| Swagger    | http://localhost:3000/api/docs |
+| API        | http://localhost:3005/api/v1 |
+| Health     | http://localhost:3005/api/v1/health |
+| Swagger    | http://localhost:3005/api/docs |
 | PostgreSQL | localhost:5432 |
 | Redis      | localhost:6380 (host) / redis:6379 (inside Docker network) |
 | MinIO      | http://localhost:9000 (console :9001) |
@@ -49,7 +49,7 @@ Services:
 Check health:
 
 ```bash
-curl http://localhost:3000/api/v1/health
+curl http://localhost:3005/api/v1/health
 ```
 
 Stop:
@@ -115,12 +115,12 @@ flutter pub get
 flutter run
 ```
 
-Default API URL for Android emulator: `http://10.0.2.2:3000/api/v1`.
+Default API URL for Android emulator: `http://10.0.2.2:3005/api/v1`.
 
 Physical device or iOS simulator:
 
 ```bash
-flutter run --dart-define=API_BASE_URL=http://<YOUR_PC_IP>:3000/api/v1
+flutter run --dart-define=API_BASE_URL=http://<YOUR_PC_IP>:3005/api/v1
 ```
 
 ### Test accounts (seed)
@@ -197,7 +197,7 @@ Stage tests: `apps/mobile/test/stages/`.
 
 ### Load tests (k6, optional)
 
-API must be running on port 3000:
+API must be running on port 3005:
 
 ```bash
 npm run test:load

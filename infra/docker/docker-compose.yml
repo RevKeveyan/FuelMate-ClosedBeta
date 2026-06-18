@@ -62,7 +62,7 @@ services:
       MINIO_PORT: 9000
       MINIO_BUCKET: fuelmate
     ports:
-      - "3000:3000"
+      - "3005:3000"
     volumes:
       - ../../apps/api:/app/apps/api
       - /app/apps/api/node_modules

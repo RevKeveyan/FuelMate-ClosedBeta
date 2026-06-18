@@ -17,4 +17,4 @@ export const thresholds = {
   },
 };
 
-export const baseUrl = __ENV.BASE_URL || 'http://localhost:3000';
+export const baseUrl = __ENV.BASE_URL || 'http://localhost:3005';

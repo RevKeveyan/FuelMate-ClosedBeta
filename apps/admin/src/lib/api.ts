@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1';
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3005/api/v1';
 
 export async function apiFetch<T>(path: string, token?: string, init?: RequestInit): Promise<T> {
   const headers: Record<string, string> = {
