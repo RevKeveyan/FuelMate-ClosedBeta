@@ -82,7 +82,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       } catch (_) {}
     }
     await _ref.read(tokenStorageProvider).clear();
-    state = const AuthState();
+    state = const AuthState(isGuest: false);
   }
 }
 
