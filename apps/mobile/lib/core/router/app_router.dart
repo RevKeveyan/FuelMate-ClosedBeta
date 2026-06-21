@@ -14,11 +14,31 @@ import '../../features/cars/screens/cars_screen.dart';
 import '../../features/fuel_journal/screens/fuel_journal_screen.dart';
 import '../../features/statistics/screens/statistics_screen.dart';
 
+bool _requiresAuth(String path) {
+  if (path.contains('/update-price')) return true;
+  const protected = {
+    '/fuel-journal',
+    '/cars',
+    '/statistics',
+    '/activity',
+    '/favorites',
+    '/settings',
+  };
+  return protected.contains(path);
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
   final auth = ref.watch(authProvider);
 
   return GoRouter(
     initialLocation: auth.isAuthenticated || auth.isGuest ? '/home' : '/login',
+    redirect: (context, state) {
+      final path = state.uri.path;
+      if (!auth.isAuthenticated && _requiresAuth(path)) {
+        return '/login';
+      }
+      return null;
+    },
     routes: [
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       ShellRoute(

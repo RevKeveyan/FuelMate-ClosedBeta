@@ -15,14 +15,25 @@ class FcmService {
       await Firebase.initializeApp();
       final messaging = FirebaseMessaging.instance;
       await messaging.requestPermission();
-      final token = await messaging.getToken();
-      if (token != null) {
-        await _registerToken(token);
-      }
       messaging.onTokenRefresh.listen(_registerToken);
+      await registerIfAuthenticated();
     } catch (e) {
       if (kDebugMode) {
         debugPrint('FCM init skipped: $e');
+      }
+    }
+  }
+
+  Future<void> registerIfAuthenticated() async {
+    if (!_ref.read(authProvider).isAuthenticated) return;
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token != null) {
+        await _registerToken(token);
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('FCM token registration skipped: $e');
       }
     }
   }

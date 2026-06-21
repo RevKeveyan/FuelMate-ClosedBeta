@@ -38,6 +38,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final auth = ref.watch(authProvider);
+    final isGuest = !auth.isAuthenticated;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.profile)),
@@ -48,7 +49,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               padding: const EdgeInsets.all(12),
               child: BannerList(banners: _banners),
             ),
-          if (auth.isGuest && !auth.isAuthenticated) ...[
+          if (isGuest) ...[
             ListTile(
               title: Text(l10n.guestMode),
               trailing: const Icon(Icons.person_outline),
@@ -60,31 +61,31 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             const Divider(),
           ],
-          ListTile(
-            title: Text(l10n.fuelJournal),
-            onTap: () => context.push('/fuel-journal'),
-          ),
-          ListTile(
-            title: Text(l10n.myCar),
-            onTap: () => context.push('/cars'),
-          ),
-          ListTile(
-            title: Text(l10n.statistics),
-            onTap: () => context.push('/statistics'),
-          ),
-          ListTile(
-            title: Text(l10n.activityCenter),
-            onTap: () => context.push('/activity'),
-          ),
-          ListTile(
-            title: Text(l10n.favorites),
-            onTap: () => context.push('/favorites'),
-          ),
-          ListTile(
-            title: Text(l10n.settings),
-            onTap: () => context.push('/settings'),
-          ),
-          if (auth.isAuthenticated)
+          if (!isGuest) ...[
+            ListTile(
+              title: Text(l10n.fuelJournal),
+              onTap: () => context.push('/fuel-journal'),
+            ),
+            ListTile(
+              title: Text(l10n.myCar),
+              onTap: () => context.push('/cars'),
+            ),
+            ListTile(
+              title: Text(l10n.statistics),
+              onTap: () => context.push('/statistics'),
+            ),
+            ListTile(
+              title: Text(l10n.activityCenter),
+              onTap: () => context.push('/activity'),
+            ),
+            ListTile(
+              title: Text(l10n.favorites),
+              onTap: () => context.push('/favorites'),
+            ),
+            ListTile(
+              title: Text(l10n.settings),
+              onTap: () => context.push('/settings'),
+            ),
             ListTile(
               title: Text(l10n.logout),
               onTap: () async {
@@ -92,6 +93,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 if (context.mounted) context.go('/login');
               },
             ),
+          ],
         ],
       ),
     );

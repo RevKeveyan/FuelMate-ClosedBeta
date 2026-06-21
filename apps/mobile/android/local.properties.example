@@ -1,2 +1,6 @@
 sdk.dir=C:\\Users\\rkeve\\AppData\\Local\\Android\\sdk
-yandex.mapkit.apikey=
+
+# Yandex MapKit Mobile SDK key (optional — station list works without it)
+# Get key: https://developer.tech.yandex.ru/services/ → MapKit Mobile SDK → Android
+# Copy this file to local.properties and set your key:
+yandex.mapkit.apikey=YOUR_YANDEX_MAPKIT_KEY_HERE

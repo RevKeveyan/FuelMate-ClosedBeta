@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/dio_provider.dart';
+import '../../../core/perf/perf_tracker.dart';
 import '../../../l10n/app_localizations.dart';
 
 class StatisticsScreen extends ConsumerStatefulWidget {
@@ -21,6 +22,7 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
   @override
   void initState() {
     super.initState();
+    PerfTracker.mark('statistics_open');
     _init();
   }
 
@@ -31,12 +33,14 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
       final cars = (carsResp.data as List<dynamic>).map((e) => e as Map<String, dynamic>).toList();
       if (cars.isEmpty) {
         setState(() => _loading = false);
+        PerfTracker.complete('statistics_open');
         return;
       }
       _carId = cars.firstWhere((c) => c['isActive'] == true, orElse: () => cars.first)['id'] as String;
       await _loadStats();
     } catch (_) {
       setState(() => _loading = false);
+      PerfTracker.complete('statistics_open');
     }
   }
 
@@ -51,8 +55,10 @@ class _StatisticsScreenState extends ConsumerState<StatisticsScreen> {
         _chartData = (chartResp.data as List<dynamic>).map((e) => e as Map<String, dynamic>).toList();
         _loading = false;
       });
+      PerfTracker.complete('statistics_open');
     } catch (_) {
       setState(() => _loading = false);
+      PerfTracker.complete('statistics_open');
     }
   }
 

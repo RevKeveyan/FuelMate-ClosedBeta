@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:yandex_mapkit/yandex_mapkit.dart';
+import '../../../core/location/location_service.dart';
 import '../../../core/network/dio_provider.dart';
 import '../../../core/perf/perf_tracker.dart';
 import '../../../l10n/app_localizations.dart';
@@ -18,34 +19,51 @@ class MapScreen extends ConsumerStatefulWidget {
 }
 
 class _MapScreenState extends ConsumerState<MapScreen> {
-  static const _yerevan = Point(latitude: 40.1772, longitude: 44.5035);
+  Point _center = const Point(
+    latitude: LocationService.fallbackLatitude,
+    longitude: LocationService.fallbackLongitude,
+  );
   List<Map<String, dynamic>> _banners = [];
+  YandexMapController? _mapController;
 
   @override
   void initState() {
     super.initState();
     PerfTracker.mark('map_open');
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadStations();
-      _loadBanners();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _initLocation());
   }
 
-  void _loadStations() {
+  Future<void> _initLocation() async {
+    final location = await LocationService.getCurrentOrFallback();
+    if (!mounted) return;
+    setState(() {
+      _center = Point(latitude: location.latitude, longitude: location.longitude);
+    });
+    await _mapController?.moveCamera(
+      CameraUpdate.newCameraPosition(
+        CameraPosition(target: _center, zoom: 12),
+      ),
+    );
+    await _loadStations();
+    await _loadBanners();
+  }
+
+  Future<void> _loadStations() async {
     final fuelType = ref.read(selectedFuelTypeProvider);
-    ref.read(stationsProvider.notifier).loadNearby(
-          lat: _yerevan.latitude,
-          lng: _yerevan.longitude,
+    await ref.read(stationsProvider.notifier).loadNearby(
+          lat: _center.latitude,
+          lng: _center.longitude,
           fuelType: fuelType,
-        ).then((_) => PerfTracker.complete('map_open'));
+        );
+    PerfTracker.complete('map_open');
   }
 
   Future<void> _loadBanners() async {
     if (!ref.read(authProvider).isAuthenticated) return;
     try {
       final response = await ref.read(dioProvider).get('/banners/home', queryParameters: {
-        'lat': _yerevan.latitude,
-        'lng': _yerevan.longitude,
+        'lat': _center.latitude,
+        'lng': _center.longitude,
       });
       if (mounted) {
         setState(() {
@@ -74,9 +92,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             height: 280,
             child: YandexMap(
               onMapCreated: (controller) {
+                _mapController = controller;
                 controller.moveCamera(
                   CameraUpdate.newCameraPosition(
-                    const CameraPosition(target: _yerevan, zoom: 12),
+                    CameraPosition(target: _center, zoom: 12),
                   ),
                 );
               },

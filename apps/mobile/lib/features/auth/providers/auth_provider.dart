@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/dio_provider.dart';
+import '../../../core/notifications/fcm_service.dart';
 import '../../../core/storage/token_storage.dart';
 
 class AuthState {
@@ -29,6 +30,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final token = await _ref.read(tokenStorageProvider).getAccessToken();
     if (token != null) {
       state = state.copyWith(isAuthenticated: true, isGuest: false);
+      await _ref.read(fcmServiceProvider).registerIfAuthenticated();
     }
   }
 
@@ -45,6 +47,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         response.data['refreshToken'] as String,
       );
       state = state.copyWith(isAuthenticated: true, isGuest: false, isLoading: false);
+      await _ref.read(fcmServiceProvider).registerIfAuthenticated();
     } catch (e) {
       state = state.copyWith(isLoading: false);
       rethrow;
@@ -64,6 +67,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         response.data['refreshToken'] as String,
       );
       state = state.copyWith(isAuthenticated: true, isGuest: false, isLoading: false);
+      await _ref.read(fcmServiceProvider).registerIfAuthenticated();
     } catch (e) {
       state = state.copyWith(isLoading: false);
       rethrow;
