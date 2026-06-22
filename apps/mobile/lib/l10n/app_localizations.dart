@@ -243,6 +243,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get settings;
+
+  /// No description provided for @fuelType.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel type'**
+  String get fuelType;
+
+  /// No description provided for @priceAmd.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (AMD)'**
+  String get priceAmd;
+
+  /// No description provided for @comment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get comment;
+
+  /// No description provided for @submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submit;
+
+  /// No description provided for @noFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorite stations'**
+  String get noFavorites;
+
+  /// No description provided for @noCars.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a car first'**
+  String get noCars;
+
+  /// No description provided for @noEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No fuel entries yet'**
+  String get noEntries;
+
+  /// No description provided for @totalSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Total spent'**
+  String get totalSpent;
+
+  /// No description provided for @refuelCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Refuel count'**
+  String get refuelCount;
+
+  /// No description provided for @totalDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Total distance'**
+  String get totalDistance;
+
+  /// No description provided for @avgConsumption.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg consumption'**
+  String get avgConsumption;
+
+  /// No description provided for @costPerKm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per km'**
+  String get costPerKm;
+
+  /// No description provided for @expensesChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses chart'**
+  String get expensesChart;
+
+  /// No description provided for @trustScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust score'**
+  String get trustScore;
+
+  /// No description provided for @priceUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Price updates'**
+  String get priceUpdates;
+
+  /// No description provided for @fuelEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel entries'**
+  String get fuelEntries;
+
+  /// No description provided for @reviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get reviews;
+
+  /// No description provided for @bannerSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner settings'**
+  String get bannerSettings;
+
+  /// No description provided for @usefulBanners.
+  ///
+  /// In en, this message translates to:
+  /// **'Useful banners'**
+  String get usefulBanners;
+
+  /// No description provided for @bestPriceBanners.
+  ///
+  /// In en, this message translates to:
+  /// **'Best price banners'**
+  String get bestPriceBanners;
+
+  /// No description provided for @savingsBanners.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings banners'**
+  String get savingsBanners;
+
+  /// No description provided for @achievementBanners.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievement banners'**
+  String get achievementBanners;
+
+  /// No description provided for @notificationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get notificationSettings;
+
+  /// No description provided for @priceChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Price changed'**
+  String get priceChanged;
+
+  /// No description provided for @priceConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Price confirmed'**
+  String get priceConfirmed;
+
+  /// No description provided for @priceRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Price rejected'**
+  String get priceRejected;
+
+  /// No description provided for @achievement.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements'**
+  String get achievement;
+
+  /// No description provided for @prices.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices'**
+  String get prices;
+
+  /// No description provided for @addReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Add review'**
+  String get addReview;
+
+  /// No description provided for @noReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet'**
+  String get noReviews;
+
+  /// No description provided for @priceConfirmedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Price confirmed'**
+  String get priceConfirmedMsg;
 }
 
 class _AppLocalizationsDelegate

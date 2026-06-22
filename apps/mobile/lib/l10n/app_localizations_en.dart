@@ -79,4 +79,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings => 'Settings';
+
+  @override
+  String get fuelType => 'Fuel type';
+
+  @override
+  String get priceAmd => 'Price (AMD)';
+
+  @override
+  String get comment => 'Comment';
+
+  @override
+  String get submit => 'Submit';
+
+  @override
+  String get noFavorites => 'No favorite stations';
+
+  @override
+  String get noCars => 'Add a car first';
+
+  @override
+  String get noEntries => 'No fuel entries yet';
+
+  @override
+  String get totalSpent => 'Total spent';
+
+  @override
+  String get refuelCount => 'Refuel count';
+
+  @override
+  String get totalDistance => 'Total distance';
+
+  @override
+  String get avgConsumption => 'Avg consumption';
+
+  @override
+  String get costPerKm => 'Cost per km';
+
+  @override
+  String get expensesChart => 'Expenses chart';
+
+  @override
+  String get trustScore => 'Trust score';
+
+  @override
+  String get priceUpdates => 'Price updates';
+
+  @override
+  String get fuelEntries => 'Fuel entries';
+
+  @override
+  String get reviews => 'Reviews';
+
+  @override
+  String get bannerSettings => 'Banner settings';
+
+  @override
+  String get usefulBanners => 'Useful banners';
+
+  @override
+  String get bestPriceBanners => 'Best price banners';
+
+  @override
+  String get savingsBanners => 'Savings banners';
+
+  @override
+  String get achievementBanners => 'Achievement banners';
+
+  @override
+  String get notificationSettings => 'Notification settings';
+
+  @override
+  String get priceChanged => 'Price changed';
+
+  @override
+  String get priceConfirmed => 'Price confirmed';
+
+  @override
+  String get priceRejected => 'Price rejected';
+
+  @override
+  String get achievement => 'Achievements';
+
+  @override
+  String get prices => 'Prices';
+
+  @override
+  String get addReview => 'Add review';
+
+  @override
+  String get noReviews => 'No reviews yet';
+
+  @override
+  String get priceConfirmedMsg => 'Price confirmed';
 }

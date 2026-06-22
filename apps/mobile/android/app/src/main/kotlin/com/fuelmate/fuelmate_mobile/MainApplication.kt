@@ -8,8 +8,9 @@ class MainApplication : Application() {
         super.onCreate()
         val key = BuildConfig.YANDEX_MAPKIT_API_KEY
         if (key.isNotBlank()) {
+            MapKitFactory.setLocale("ru_RU")
             MapKitFactory.setApiKey(key)
+            MapKitFactory.initialize(this)
         }
-        MapKitFactory.initialize(this)
     }
 }

@@ -1,2 +1,5 @@
 sdk.dir=C\:\\Users\\YOUR_USER\\AppData\\Local\\Android\\sdk
+
+# Yandex MapKit Mobile SDK key (optional — station list works without it)
+# Get key: https://developer.tech.yandex.ru/services/ → MapKit Mobile SDK → Android
 yandex.mapkit.api.key=

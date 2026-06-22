@@ -17,6 +17,7 @@
     "test:stages:report": "npx ts-node --project apps/api/tsconfig.json scripts/stage-gate-report.ts",
     "test:load": "k6 run tests/load/scenarios/health.js",
     "test:load:all": "k6 run tests/load/scenarios/health.js && k6 run tests/load/scenarios/stations-nearby.js && k6 run tests/load/scenarios/auth-login.js && k6 run tests/load/scenarios/prices-submit.js",
+    "contracts:export": "npm run export --workspace=packages/contracts",
     "docker:up": "docker compose -f infra/docker/docker-compose.yml up -d",
     "docker:down": "docker compose -f infra/docker/docker-compose.yml down"
   },

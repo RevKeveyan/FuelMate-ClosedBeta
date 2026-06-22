@@ -8,7 +8,13 @@ const nav = [
   { href: '/users', label: 'Users' },
   { href: '/stations', label: 'Stations' },
   { href: '/fuel-types', label: 'Fuel Types' },
+  { href: '/prices', label: 'Prices' },
   { href: '/moderation', label: 'Moderation' },
+  { href: '/reviews', label: 'Reviews' },
+  { href: '/fuel-journal', label: 'Fuel Journal' },
+  { href: '/banners', label: 'Banners' },
+  { href: '/notifications', label: 'Notifications' },
+  { href: '/achievements', label: 'Achievements' },
   { href: '/analytics', label: 'Analytics' },
 ];
 
