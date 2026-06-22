@@ -26,6 +26,9 @@ docs/       Project documentation
 - Flutter 3.5+ (for mobile, optional)
 - k6 (optional, for load tests)
 
+- [How to get API keys](docs/HOW_TO_GET_API_KEYS.md) — register on external services (no project setup)
+- [API keys setup in the project](docs/API_KEYS_SETUP.md) — where to put credentials
+
 ## Run the app
 
 ### Option A: Full stack in Docker (fastest)
