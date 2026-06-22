@@ -19,9 +19,11 @@ npm run api:dev
 cd apps/mobile && flutter run -d emulator-5554
 ```
 
-- API health: http://localhost:3000/api/v1/health
+- API health: http://localhost:3005/api/v1/health
 - Admin: http://localhost:3001 (after `npm run admin:dev`)
 - Windows: set `REDIS_URL=redis://localhost:6380` in `apps/api/.env`
+
+App starts without Yandex key; map shows a message and station list still works.
 
 ## External keys
 
@@ -33,7 +35,7 @@ Required only for map tiles on Map screen. Station list works without it.
 2. Copy key to `apps/mobile/android/local.properties`:
 
 ```properties
-yandex.mapkit.apikey=YOUR_KEY_HERE
+yandex.mapkit.api.key=YOUR_KEY_HERE
 ```
 
 3. Full rebuild: `flutter run` (not hot reload)
@@ -45,7 +47,7 @@ Required for real push delivery (beta scenario #8).
 **Mobile:**
 
 1. https://console.firebase.google.com/ → new project → Add Android app
-2. Package name: `com.example.fuelmate_mobile`
+2. Package name: `com.fuelmate.fuelmate_mobile`
 3. Download `google-services.json` → `apps/mobile/android/app/google-services.json`
 4. Rebuild app (Gradle plugin applies automatically when file exists)
 
@@ -61,6 +63,16 @@ Firebase Console → Project Settings → Cloud Messaging → Server key (legacy
 
 Without FCM: app works; API logs `FCM mock: <token> -> <title>`.
 
+### 3. Google Sign-In (optional)
+
+Enable mobile button after keys:
+
+```powershell
+flutter run --dart-define=GOOGLE_CLIENT_ID=YOUR_WEB_CLIENT_ID.apps.googleusercontent.com
+```
+
+Set `GOOGLE_CLIENT_ID` in `apps/api/.env` as well.
+
 ## Mobile test checklist
 
 1. Guest → Map (station list)
@@ -72,16 +84,17 @@ Without FCM: app works; API logs `FCM mock: <token> -> <title>`.
 7. Activity, Settings, Favorites
 8. Logout
 
+Full device guide: [device-testing.md](device-testing.md)
+
 ## Admin test checklist
 
 1. Login as moderator@test.com at http://localhost:3001
 2. Moderation → approve/reject pending price
 3. Login as admin@test.com for full admin dashboard
 
-## Not needed yet
+## Not needed for local MVP
 
 | Key | Reason |
 |-----|--------|
-| GOOGLE_CLIENT_ID | OAuth not wired in mobile UI |
-| APPLE_CLIENT_ID | OAuth not wired in mobile UI |
+| APPLE_CLIENT_ID | Apple Sign-In not wired in mobile UI yet |
 | MinIO credentials | Photo upload not in mobile yet |

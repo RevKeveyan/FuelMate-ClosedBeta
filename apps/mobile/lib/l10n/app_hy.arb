@@ -54,5 +54,7 @@
   "prices": "Գներ",
   "addReview": "Ավելացնել կարծիք",
   "noReviews": "Կարծիքներ չկան",
-  "priceConfirmedMsg": "Գինը հաստատված է"
+  "priceConfirmedMsg": "Գինը հաստատված է",
+  "mapkitKeyRequired": "Քարտեզի համար անհրաժեշտ է Yandex MapKit API բանալի։ Կայանների ցանկը ստորև աշխատում է։",
+  "signInWithGoogle": "Մուտք Google-ով"
 }

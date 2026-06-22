@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import '../../../core/config/auth_config.dart';
 import '../../../core/network/dio_provider.dart';
 import '../../../core/notifications/fcm_service.dart';
 import '../../../core/storage/token_storage.dart';
@@ -42,6 +44,37 @@ class AuthNotifier extends StateNotifier<AuthState> {
         'email': email,
         'password': password,
       });
+      await _ref.read(tokenStorageProvider).saveTokens(
+        response.data['accessToken'] as String,
+        response.data['refreshToken'] as String,
+      );
+      state = state.copyWith(isAuthenticated: true, isGuest: false, isLoading: false);
+      await _ref.read(fcmServiceProvider).registerIfAuthenticated();
+    } catch (e) {
+      state = state.copyWith(isLoading: false);
+      rethrow;
+    }
+  }
+
+  Future<void> loginWithGoogle() async {
+    if (!AuthConfig.googleSignInEnabled) {
+      throw StateError('Google Sign-In is not configured');
+    }
+    state = state.copyWith(isLoading: true);
+    try {
+      final googleSignIn = GoogleSignIn(serverClientId: AuthConfig.googleClientId);
+      final account = await googleSignIn.signIn();
+      if (account == null) {
+        state = state.copyWith(isLoading: false);
+        return;
+      }
+      final googleAuth = await account.authentication;
+      final idToken = googleAuth.idToken;
+      if (idToken == null) {
+        throw StateError('Google ID token is missing');
+      }
+      final dio = _ref.read(dioProvider);
+      final response = await dio.post('/auth/google', data: {'idToken': idToken});
       await _ref.read(tokenStorageProvider).saveTokens(
         response.data['accessToken'] as String,
         response.data['refreshToken'] as String,

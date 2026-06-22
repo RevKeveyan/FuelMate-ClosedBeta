@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/config/auth_config.dart';
 import '../../../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 
@@ -21,6 +22,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loginWithGoogle() async {
+    setState(() => _error = null);
+    try {
+      await ref.read(authProvider.notifier).loginWithGoogle();
+      if (mounted) context.go('/home');
+    } catch (e) {
+      setState(() => _error = e.toString());
+    }
   }
 
   Future<void> _submit(bool isRegister) async {
@@ -78,6 +89,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 onPressed: isLoading ? null : () => _submit(true),
                 child: Text(l10n.register),
               ),
+              if (AuthConfig.googleSignInEnabled) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: isLoading ? null : _loginWithGoogle,
+                  icon: const Icon(Icons.login),
+                  label: Text(l10n.signInWithGoogle),
+                ),
+              ],
               const SizedBox(height: 12),
               TextButton(
                 onPressed: () {

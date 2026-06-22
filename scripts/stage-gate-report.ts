@@ -33,9 +33,11 @@ const STAGE_MAP: Record<string, number> = {
   'stage-12': 12,
   'stage-13': 13,
   'stage-14': 14,
+  'stage-15': 15,
   'stage_01': 1,
   'stage_03': 3,
   'stage_09': 9,
+  'stage_15': 15,
 };
 
 function readJson<T>(filePath: string): T | null {

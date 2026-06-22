@@ -172,4 +172,11 @@ class AppLocalizationsHy extends AppLocalizations {
 
   @override
   String get priceConfirmedMsg => 'Գինը հաստատված է';
+
+  @override
+  String get mapkitKeyRequired =>
+      'Քարտեզի համար անհրաժեշտ է Yandex MapKit API բանալի։ Կայանների ցանկը ստորև աշխատում է։';
+
+  @override
+  String get signInWithGoogle => 'Մուտք Google-ով';
 }

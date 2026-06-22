@@ -172,4 +172,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get priceConfirmedMsg => 'Цена подтверждена';
+
+  @override
+  String get mapkitKeyRequired =>
+      'Для карты нужен ключ Yandex MapKit. Список АЗС ниже работает.';
+
+  @override
+  String get signInWithGoogle => 'Войти через Google';
 }

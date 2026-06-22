@@ -172,4 +172,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get priceConfirmedMsg => 'Price confirmed';
+
+  @override
+  String get mapkitKeyRequired =>
+      'Map tiles require a Yandex MapKit API key. The station list below still works.';
+
+  @override
+  String get signInWithGoogle => 'Sign in with Google';
 }

@@ -174,7 +174,9 @@ npm run test              # unit + api e2e
 npm run test:ci           # unit + api e2e + admin playwright
 ```
 
-Stage e2e files: `apps/api/test/stages/stage-*.e2e-spec.ts` (stages 1–14).
+Stage e2e files: `apps/api/test/stages/stage-*.e2e-spec.ts` (stages 1–15).
+
+**Stage 15** — closed beta readiness: API smoke for all 9 beta scenarios (`stage-15-closed-beta.e2e-spec.ts`) + mobile beta tests (`stage_15_beta_test.dart`). See [docs/closed-beta.md](docs/closed-beta.md) and [docs/device-testing.md](docs/device-testing.md).
 
 ### Admin (Playwright, stage 13)
 

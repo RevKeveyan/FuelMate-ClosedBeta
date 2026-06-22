@@ -54,5 +54,7 @@
   "prices": "Цены",
   "addReview": "Добавить отзыв",
   "noReviews": "Пока нет отзывов",
-  "priceConfirmedMsg": "Цена подтверждена"
+  "priceConfirmedMsg": "Цена подтверждена",
+  "mapkitKeyRequired": "Для карты нужен ключ Yandex MapKit. Список АЗС ниже работает.",
+  "signInWithGoogle": "Войти через Google"
 }

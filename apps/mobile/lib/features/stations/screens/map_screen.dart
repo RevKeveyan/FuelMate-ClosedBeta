@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:yandex_mapkit/yandex_mapkit.dart';
+import '../../../core/config/mapkit_config.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/network/dio_provider.dart';
 import '../../../core/perf/perf_tracker.dart';
@@ -25,11 +26,21 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   );
   List<Map<String, dynamic>> _banners = [];
   YandexMapController? _mapController;
+  bool _mapkitAvailable = false;
+  bool _mapkitChecked = false;
 
   @override
   void initState() {
     super.initState();
     PerfTracker.mark('map_open');
+    MapKitConfig.hasValidMapKitKey().then((available) {
+      if (mounted) {
+        setState(() {
+          _mapkitAvailable = available;
+          _mapkitChecked = true;
+        });
+      }
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) => _initLocation());
   }
 
@@ -39,11 +50,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     setState(() {
       _center = Point(latitude: location.latitude, longitude: location.longitude);
     });
-    await _mapController?.moveCamera(
-      CameraUpdate.newCameraPosition(
-        CameraPosition(target: _center, zoom: 12),
-      ),
-    );
+    if (_mapkitAvailable) {
+      await _mapController?.moveCamera(
+        CameraUpdate.newCameraPosition(
+          CameraPosition(target: _center, zoom: 12),
+        ),
+      );
+    }
     await _loadStations();
     await _loadBanners();
   }
@@ -73,6 +86,43 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     } catch (_) {}
   }
 
+  Widget _buildMapArea(StationsState stationsState, AppLocalizations l10n) {
+    if (!_mapkitChecked) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (!_mapkitAvailable) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            l10n.mapkitKeyRequired,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ),
+      );
+    }
+    return YandexMap(
+      onMapCreated: (controller) {
+        _mapController = controller;
+        controller.moveCamera(
+          CameraUpdate.newCameraPosition(
+            CameraPosition(target: _center, zoom: 12),
+          ),
+        );
+      },
+      mapObjects: stationsState.stations
+          .map(
+            (s) => PlacemarkMapObject(
+              mapId: MapObjectId(s.id),
+              point: Point(latitude: s.latitude, longitude: s.longitude),
+              opacity: 1,
+            ),
+          )
+          .toList(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -90,25 +140,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             ),
           SizedBox(
             height: 280,
-            child: YandexMap(
-              onMapCreated: (controller) {
-                _mapController = controller;
-                controller.moveCamera(
-                  CameraUpdate.newCameraPosition(
-                    CameraPosition(target: _center, zoom: 12),
-                  ),
-                );
-              },
-              mapObjects: stationsState.stations
-                  .map(
-                    (s) => PlacemarkMapObject(
-                      mapId: MapObjectId(s.id),
-                      point: Point(latitude: s.latitude, longitude: s.longitude),
-                      opacity: 1,
-                    ),
-                  )
-                  .toList(),
-            ),
+            child: _buildMapArea(stationsState, l10n),
           ),
           Padding(
             padding: const EdgeInsets.all(12),

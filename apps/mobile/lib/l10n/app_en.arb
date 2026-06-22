@@ -54,5 +54,7 @@
   "prices": "Prices",
   "addReview": "Add review",
   "noReviews": "No reviews yet",
-  "priceConfirmedMsg": "Price confirmed"
+  "priceConfirmedMsg": "Price confirmed",
+  "mapkitKeyRequired": "Map tiles require a Yandex MapKit API key. The station list below still works.",
+  "signInWithGoogle": "Sign in with Google"
 }

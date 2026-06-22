@@ -8,15 +8,19 @@
 
 ## Scenarios to validate
 
-1. Registration and login (email)
-2. Map load and nearby stations list
-3. Station card open (prices, rating, reviews)
-4. Price update and confirmation
-5. Review submission
-6. Add car and fuel journal entry
-7. Consumption and statistics calculations
-8. Push notification delivery (FCM token registered)
-9. Admin price moderation flow
+| # | Scenario | Automated |
+|---|----------|-----------|
+| 1 | Registration and login (email) | API stage-15 |
+| 2 | Map load and nearby stations list | API + mobile (list fallback without key) |
+| 3 | Station card open (prices, rating, reviews) | API stage-15 |
+| 4 | Price update and confirmation | API stage-15 |
+| 5 | Review submission | API stage-15 |
+| 6 | Add car and fuel journal entry | API stage-15 |
+| 7 | Consumption and statistics calculations | API stage-15 |
+| 8 | Push notification delivery (FCM token registered) | API stage-15 (mock token) |
+| 9 | Admin price moderation flow | API stage-15 |
+
+Manual + device testing after keys: [device-testing.md](device-testing.md)
 
 ## Performance targets
 
@@ -38,6 +42,8 @@ Targets map to `PerfTracker.meetsTarget(event, maxMs)`.
 
 ## Pre-beta checklist
 
+- [x] Stage 15 API e2e (`stage-15-closed-beta.e2e-spec.ts`)
+- [x] Stage 15 mobile tests (`stage_15_beta_test.dart`)
 - [ ] All stage e2e tests pass (`npm run test`)
 - [ ] Admin Playwright tests pass
 - [ ] Flutter analyze and tests pass
@@ -45,6 +51,7 @@ Targets map to `PerfTracker.meetsTarget(event, maxMs)`.
 - [ ] Seed accounts work (user/moderator/admin)
 - [ ] FCM configured (`FCM_SERVER_KEY`) or mock logging verified
 - [ ] BullMQ queue running (Redis connected, not `DISABLE_BULLMQ=true`)
+- [ ] External keys added (Yandex, Google, Firebase) — see [device-testing.md](device-testing.md)
 
 ## Beta feedback template
 

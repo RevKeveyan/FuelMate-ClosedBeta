@@ -429,6 +429,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Price confirmed'**
   String get priceConfirmedMsg;
+
+  /// No description provided for @mapkitKeyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Map tiles require a Yandex MapKit API key. The station list below still works.'**
+  String get mapkitKeyRequired;
+
+  /// No description provided for @signInWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get signInWithGoogle;
 }
 
 class _AppLocalizationsDelegate
