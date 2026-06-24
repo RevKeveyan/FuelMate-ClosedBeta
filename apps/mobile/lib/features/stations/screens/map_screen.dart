@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -32,6 +34,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   static const double _sheetDefaultSize = 0.48;
   static const double _sheetMinSize = 0.15;
   static const double _sheetMaxSize = 0.88;
+  static const Duration _mapHealthTimeout = Duration(seconds: 4);
+  static const Duration _mapMountDelay = Duration(milliseconds: 800);
 
   Point _center = const Point(
     latitude: LocationService.fallbackLatitude,
@@ -41,6 +45,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   YandexMapController? _mapController;
   bool _mapkitAvailable = false;
   bool _mapkitChecked = false;
+  bool _mountYandexMap = false;
+  bool _mapHealthy = false;
+  int _finishedCameraUpdates = 0;
+  DateTime? _mapMountedAt;
+  Timer? _mapHealthWatchdog;
+  Timer? _mapMountTimer;
   final DraggableScrollableController _sheetController = DraggableScrollableController();
 
   @override
@@ -53,16 +63,135 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   @override
   void dispose() {
+    _cancelMapHealthWatchdog();
+    _mapMountTimer?.cancel();
     _sheetController.dispose();
     super.dispose();
   }
 
+  double get _sheetInitialSize =>
+      _mapkitAvailable && _mountYandexMap && _mapHealthy ? _sheetDefaultSize : _sheetMaxSize;
+
+  bool get _showMapRecoveryBanner =>
+      _mapkitAvailable && (!_mountYandexMap || !_mapHealthy);
+
   Future<void> _checkMapKit() async {
     final canShow = await MapKitConfig.canShowMap();
-    if (mounted) {
-      setState(() => _mapkitAvailable = canShow);
-      setState(() => _mapkitChecked = true);
+    if (!mounted) return;
+    setState(() {
+      _mapkitAvailable = canShow;
+      _mapkitChecked = true;
+      _mountYandexMap = false;
+    });
+    if (canShow) {
+      _expandSheet();
+      _scheduleMapMount();
+    } else {
+      _expandSheet();
     }
+  }
+
+  void _scheduleMapMount() {
+    _mapMountTimer?.cancel();
+    _mapMountTimer = Timer(_mapMountDelay, () {
+      if (!mounted || !_mapkitAvailable) return;
+      setState(() => _mountYandexMap = true);
+    });
+  }
+
+  void _cancelMapMount() {
+    _mapMountTimer?.cancel();
+    _mapMountTimer = null;
+    _mountYandexMap = false;
+  }
+
+  void _cancelMapHealthWatchdog() {
+    _mapHealthWatchdog?.cancel();
+    _mapHealthWatchdog = null;
+  }
+
+  void _scheduleMapHealthWatchdog() {
+    _cancelMapHealthWatchdog();
+    _mapHealthWatchdog = Timer(_mapHealthTimeout, () {
+      if (!mounted || _mapHealthy || !_mapkitAvailable) return;
+      _handleMapFailure();
+    });
+  }
+
+  void _markMapHealthy() {
+    if (_mapHealthy) return;
+    _cancelMapHealthWatchdog();
+    setState(() => _mapHealthy = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_sheetController.isAttached) return;
+      _sheetController.animateTo(
+        _sheetDefaultSize,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
+
+  void _onCameraPositionChanged(
+    CameraPosition position,
+    CameraUpdateReason reason,
+    bool finished,
+  ) {
+    if (!finished) return;
+    if (reason == CameraUpdateReason.gestures) {
+      _markMapHealthy();
+      return;
+    }
+    _finishedCameraUpdates++;
+    final mountedAt = _mapMountedAt;
+    if (mountedAt != null &&
+        _finishedCameraUpdates >= 2 &&
+        DateTime.now().difference(mountedAt) >= const Duration(seconds: 2)) {
+      _markMapHealthy();
+    }
+  }
+
+  void _onMapTap(Point point) => _markMapHealthy();
+
+  Future<void> _handleMapFailure() async {
+    _cancelMapHealthWatchdog();
+    _cancelMapMount();
+    _mapController = null;
+    _mapMountedAt = null;
+    await MapKitConfig.setRenderBlocked(true);
+    if (!mounted) return;
+    setState(() {
+      _mapkitAvailable = false;
+      _mapHealthy = false;
+      _mountYandexMap = false;
+    });
+    _expandSheet();
+  }
+
+  Future<void> _switchToListOnly() => _handleMapFailure();
+
+  void _expandSheet() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_sheetController.isAttached) return;
+      _sheetController.animateTo(
+        _sheetMaxSize,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
+      ref.read(stationListPanelOpenProvider.notifier).state = true;
+    });
+  }
+
+  void _onMapCreated(YandexMapController controller) {
+    _mapController = controller;
+    _mapMountedAt = DateTime.now();
+    _finishedCameraUpdates = 0;
+    _scheduleMapHealthWatchdog();
+    controller.moveCamera(
+      CameraUpdate.newCameraPosition(
+        CameraPosition(target: _center, zoom: 12),
+      ),
+    );
   }
 
   Future<void> _initLocation() async {
@@ -220,20 +349,56 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         ),
       );
     }
+    if (!_mountYandexMap) {
+      return ColoredBox(
+        color: colors.mapBg,
+        child: const Center(child: CircularProgressIndicator()),
+      );
+    }
     return YandexMap(
-      onMapCreated: (controller) {
-        _mapController = controller;
-        controller.moveCamera(
-          CameraUpdate.newCameraPosition(
-            CameraPosition(target: _center, zoom: 12),
-          ),
-        );
-      },
+      onMapCreated: _onMapCreated,
+      onCameraPositionChanged: _onCameraPositionChanged,
+      onMapTap: _onMapTap,
       mapObjects: CsMapMarkers.build(
         stations: stationsState.stations,
         selectedFuelCode: ref.read(selectedFuelTypeProvider),
         colors: colors,
         onTap: (id) => context.push('/stations/$id'),
+      ),
+    );
+  }
+
+  Widget _buildMapRecoveryBanner(AppLocalizations l10n, CarSpaceColors colors) {
+    if (!_showMapRecoveryBanner) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Material(
+        elevation: 4,
+        shadowColor: colors.shadow,
+        borderRadius: BorderRadius.circular(12),
+        color: colors.card,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.mapNotLoading,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: colors.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ),
+              TextButton(
+                onPressed: _switchToListOnly,
+                child: Text(l10n.useListView),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -363,6 +528,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                               top: 0,
                               left: 0,
                               right: 0,
+                              child: _buildMapRecoveryBanner(l10n, colors),
+                            ),
+                            Positioned(
+                              top: _showMapRecoveryBanner ? 56 : 0,
+                              left: 0,
+                              right: 0,
                               child: _buildFuelChips(l10n.allFuels, fuelCodes, selectedFuel),
                             ),
                             Positioned(
@@ -398,6 +569,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       top: 0,
                       left: 0,
                       right: 0,
+                      child: _buildMapRecoveryBanner(l10n, colors),
+                    ),
+                    Positioned(
+                      top: _showMapRecoveryBanner ? 56 : 0,
+                      left: 0,
+                      right: 0,
                       child: _buildFuelChips(l10n.allFuels, fuelCodes, selectedFuel),
                     ),
                     ListenableBuilder(
@@ -415,7 +592,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     ),
                     DraggableScrollableSheet(
                       controller: _sheetController,
-                      initialChildSize: _sheetDefaultSize,
+                      initialChildSize: _sheetInitialSize,
                       minChildSize: _sheetMinSize,
                       maxChildSize: _sheetMaxSize,
                       snap: true,

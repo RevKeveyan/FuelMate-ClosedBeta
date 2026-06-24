@@ -104,6 +104,16 @@ flutter pub get
 flutter run
 ```
 
+### Troubleshooting: black map screen
+
+If `local.properties` already contains a key but the emulator shows a **fully black screen** (no header, no station list), check logcat for `Invalid api key`.
+
+Common cause after the FuelMate → CarSpace rebrand: the key is still restricted to the old Android package `com.fuelmate.fuelmate_mobile`, while the app now uses `com.carspace.mobile`. The same UUID in `local.properties` will not work until you add `com.carspace.mobile` in the Yandex Developer Console key restrictions.
+
+The app also offers a **Map not loading? → Use list** banner and auto-falls back to the station list if MapKit fails to initialize.
+
+If map fallback was enabled earlier, clear app storage on the device (Settings → Apps → CarSpace → Clear storage) to reset the `mapkit_render_blocked` flag.
+
 ### iOS (when configured)
 
 Add the key in `ios/Runner/AppDelegate.swift` per [yandex_mapkit documentation](https://pub.dev/packages/yandex_mapkit):

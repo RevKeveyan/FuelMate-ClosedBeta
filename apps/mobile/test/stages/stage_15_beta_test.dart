@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:yandex_mapkit/yandex_mapkit.dart';
 import 'package:carspace_mobile/core/config/mapkit_config.dart';
 import 'package:carspace_mobile/core/theme/app_theme.dart';
 import 'package:carspace_mobile/core/perf/perf_tracker.dart';
@@ -98,5 +99,31 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.textContaining('Yandex MapKit'), findsOneWidget);
+  });
+
+  testWidgets('map screen expands sheet when MapKit render is blocked', (tester) async {
+    MapKitConfig.setCachedForTest(true);
+    MapKitConfig.setRenderBlockedForTest(true);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MapScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.textContaining('Yandex MapKit'), findsOneWidget);
+    expect(find.byType(YandexMap), findsNothing);
   });
 }
