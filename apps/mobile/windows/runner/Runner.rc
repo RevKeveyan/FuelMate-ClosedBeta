@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.fuelmate" "\0"
-            VALUE "FileDescription", "fuelmate_mobile" "\0"
+            VALUE "CompanyName", "com.CarSpace" "\0"
+            VALUE "FileDescription", "carspace_mobile" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "fuelmate_mobile" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.fuelmate. All rights reserved." "\0"
-            VALUE "OriginalFilename", "fuelmate_mobile.exe" "\0"
-            VALUE "ProductName", "fuelmate_mobile" "\0"
+            VALUE "InternalName", "carspace_mobile" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 com.CarSpace. All rights reserved." "\0"
+            VALUE "OriginalFilename", "carspace_mobile.exe" "\0"
+            VALUE "ProductName", "carspace_mobile" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

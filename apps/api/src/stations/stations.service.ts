@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.module';
+import { PriceTrustService } from '../prices/price-trust.service';
 import { CreateStationDto, StationQueryDto } from './dto/station.dto';
 
 interface StationRow {
@@ -15,11 +16,15 @@ interface StationRow {
   status: string;
   distance_m: number;
   avg_rating: number | null;
+  review_count: number;
 }
 
 @Injectable()
 export class StationsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly trustService: PriceTrustService,
+  ) {}
 
   async findNearby(query: StationQueryDto) {
     const radius = query.radius ?? 5000;
@@ -30,6 +35,12 @@ export class StationsService {
       query.minRating != null
         ? Prisma.sql`AND COALESCE(r.avg_rating, 0) >= ${query.minRating}`
         : Prisma.empty;
+    const fuelJoin = query.fuelType
+      ? Prisma.sql`
+        INNER JOIN station_fuels sf ON sf.station_id = s.id
+        INNER JOIN fuel_types ft ON ft.id = sf.fuel_type_id AND ft.code = ${query.fuelType}
+      `
+      : Prisma.empty;
 
     const rows = await this.prisma.$queryRaw<StationRow[]>`
       SELECT
@@ -46,7 +57,8 @@ export class StationsService {
           ST_SetSRID(ST_MakePoint(s.longitude, s.latitude), 4326)::geography,
           ST_SetSRID(ST_MakePoint(${query.lng}, ${query.lat}), 4326)::geography
         ) AS distance_m,
-        r.avg_rating
+        r.avg_rating,
+        COALESCE(rc.review_count, 0) AS review_count
       FROM stations s
       LEFT JOIN brands b ON b.id = s.brand_id
       LEFT JOIN (
@@ -55,6 +67,13 @@ export class StationsService {
         WHERE is_hidden = false
         GROUP BY station_id
       ) r ON r.station_id = s.id
+      LEFT JOIN (
+        SELECT station_id, COUNT(*)::int AS review_count
+        FROM reviews
+        WHERE is_hidden = false
+        GROUP BY station_id
+      ) rc ON rc.station_id = s.id
+      ${fuelJoin}
       WHERE s.status = 'active'
         AND ST_DWithin(
           ST_SetSRID(ST_MakePoint(s.longitude, s.latitude), 4326)::geography,
@@ -66,36 +85,6 @@ export class StationsService {
       ORDER BY distance_m ASC
       LIMIT 100
     `;
-
-    if (query.fuelType) {
-      const withFuel = await this.prisma.$queryRaw<StationRow[]>`
-        SELECT DISTINCT ON (s.id)
-          s.id, s.name, s.address, s.latitude, s.longitude,
-          s.brand_id, b.name AS brand_name, s.opening_hours, s.status,
-          ST_Distance(
-            ST_SetSRID(ST_MakePoint(s.longitude, s.latitude), 4326)::geography,
-            ST_SetSRID(ST_MakePoint(${query.lng}, ${query.lat}), 4326)::geography
-          ) AS distance_m,
-          r.avg_rating
-        FROM stations s
-        INNER JOIN station_fuels sf ON sf.station_id = s.id
-        INNER JOIN fuel_types ft ON ft.id = sf.fuel_type_id
-        LEFT JOIN brands b ON b.id = s.brand_id
-        LEFT JOIN (
-          SELECT station_id, AVG(overall)::float AS avg_rating
-          FROM reviews WHERE is_hidden = false GROUP BY station_id
-        ) r ON r.station_id = s.id
-        WHERE s.status = 'active'
-          AND ft.code = ${query.fuelType}
-          AND ST_DWithin(
-            ST_SetSRID(ST_MakePoint(s.longitude, s.latitude), 4326)::geography,
-            ST_SetSRID(ST_MakePoint(${query.lng}, ${query.lat}), 4326)::geography,
-            ${radius}
-          )
-        ORDER BY s.id, distance_m ASC
-      `;
-      return this.enrichStations(withFuel.length ? withFuel : rows);
-    }
 
     return this.enrichStations(rows);
   }
@@ -193,14 +182,21 @@ export class StationsService {
       openingHours: row.opening_hours,
       distanceM: Math.round(row.distance_m),
       avgRating: row.avg_rating ?? 0,
+      reviewCount: row.review_count,
       prices: prices
         .filter((p) => p.station_id === row.id)
-        .map((p) => ({
-          fuelCode: p.fuel_code,
-          price: p.price,
-          status: p.status,
-          reportedAt: p.reported_at,
-        })),
+        .map((p) => {
+          const isStale = this.trustService.isExpired(p.reported_at);
+          return {
+            fuelCode: p.fuel_code,
+            price: p.price,
+            status: p.status,
+            reportedAt: p.reported_at,
+            isStale,
+            freshUntil: this.trustService.freshUntil(p.reported_at),
+            trustStatus: isStale ? 'stale' : 'fresh',
+          };
+        }),
     }));
   }
 

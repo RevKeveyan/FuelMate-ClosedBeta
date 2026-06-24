@@ -38,6 +38,23 @@ describe('Stage 03: Stations (e2e)', () => {
     expect(res.body.length).toBeGreaterThan(0);
     expect(res.body[0]).toHaveProperty('name');
     expect(res.body[0]).toHaveProperty('distanceM');
+    expect(res.body[0]).toHaveProperty('reviewCount');
+  });
+
+  it('GET /stations filters by fuelType and brand combined', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/stations')
+      .query({ lat: 40.1772, lng: 44.5035, radius: 50000, fuelType: 'LPG', brand: 'Gulf' })
+      .expect(200);
+    expect(res.body.length).toBeGreaterThan(0);
+    for (const station of res.body) {
+      expect(station.brand).toMatch(/gulf/i);
+    }
+    const allLpg = await request(app.getHttpServer())
+      .get('/api/v1/stations')
+      .query({ lat: 40.1772, lng: 44.5035, radius: 50000, fuelType: 'LPG' })
+      .expect(200);
+    expect(res.body.length).toBeLessThanOrEqual(allLpg.body.length);
   });
 
   it('GET /stations invalid coords returns 400', async () => {

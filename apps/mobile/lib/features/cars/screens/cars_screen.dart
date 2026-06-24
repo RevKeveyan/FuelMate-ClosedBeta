@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../core/network/dio_provider.dart';
+import '../../../core/widgets/cs_back_header.dart';
+import '../../../core/widgets/cs_screen_scaffold.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../fuel_types/providers/fuel_types_provider.dart';
 
@@ -102,46 +105,52 @@ class _CarsScreenState extends ConsumerState<CarsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.myCar),
-        actions: [
-          IconButton(icon: const Icon(Icons.add), onPressed: () => _showForm()),
+    return CsScreenScaffold(
+      body: Column(
+        children: [
+          CsBackHeader(
+            title: l10n.myCar,
+            actions: [
+              IconButton(icon: const Icon(Symbols.add), onPressed: () => _showForm()),
+            ],
+          ),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : _cars.isEmpty
+                    ? Center(child: Text(l10n.noCars))
+                    : ListView.builder(
+                        itemCount: _cars.length,
+                        itemBuilder: (_, i) {
+                          final car = _cars[i];
+                          final active = car['isActive'] == true;
+                          return ListTile(
+                            title: Text('${car['make']} ${car['model']}'),
+                            subtitle: Text(active ? 'Active' : 'Tap to activate'),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (!active)
+                                  IconButton(
+                                    icon: const Icon(Symbols.check_circle),
+                                    onPressed: () => _setActive(car['id'] as String),
+                                  ),
+                                IconButton(
+                                  icon: const Icon(Symbols.edit),
+                                  onPressed: () => _showForm(car),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Symbols.close),
+                                  onPressed: () => _delete(car['id'] as String),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+          ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _cars.isEmpty
-              ? Center(child: Text(l10n.noCars))
-              : ListView.builder(
-                  itemCount: _cars.length,
-                  itemBuilder: (_, i) {
-                    final car = _cars[i];
-                    final active = car['isActive'] == true;
-                    return ListTile(
-                      title: Text('${car['make']} ${car['model']}'),
-                      subtitle: Text(active ? 'Active' : 'Tap to activate'),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (!active)
-                            IconButton(
-                              icon: const Icon(Icons.check_circle_outline),
-                              onPressed: () => _setActive(car['id'] as String),
-                            ),
-                          IconButton(
-                            icon: const Icon(Icons.edit),
-                            onPressed: () => _showForm(car),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: () => _delete(car['id'] as String),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
     );
   }
 }

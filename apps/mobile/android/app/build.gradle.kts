@@ -14,7 +14,7 @@ if (localPropertiesFile.exists()) {
 val yandexMapkitApiKey = localProperties.getProperty("yandex.mapkit.api.key") ?: ""
 
 android {
-    namespace = "com.fuelmate.fuelmate_mobile"
+    namespace = "com.carspace.mobile"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -28,7 +28,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.fuelmate.fuelmate_mobile"
+        applicationId = "com.carspace.mobile"
         minSdk = 26
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

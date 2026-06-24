@@ -103,8 +103,32 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'FuelMate'**
+  /// **'CarSpace'**
   String get appTitle;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'All services on one platform'**
+  String get appTagline;
+
+  /// No description provided for @valuePropStations.
+  ///
+  /// In en, this message translates to:
+  /// **'Find nearby stations'**
+  String get valuePropStations;
+
+  /// No description provided for @valuePropPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Community-verified prices'**
+  String get valuePropPrices;
+
+  /// No description provided for @valuePropTrust.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted contributors'**
+  String get valuePropTrust;
 
   /// No description provided for @home.
   ///
@@ -127,8 +151,14 @@ abstract class AppLocalizations {
   /// No description provided for @login.
   ///
   /// In en, this message translates to:
-  /// **'Login'**
+  /// **'Log in'**
   String get login;
+
+  /// No description provided for @signUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get signUp;
 
   /// No description provided for @register.
   ///
@@ -151,7 +181,7 @@ abstract class AppLocalizations {
   /// No description provided for @logout.
   ///
   /// In en, this message translates to:
-  /// **'Logout'**
+  /// **'Log out'**
   String get logout;
 
   /// No description provided for @stations.
@@ -159,6 +189,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stations'**
   String get stations;
+
+  /// No description provided for @stationsNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Stations nearby'**
+  String get stationsNearby;
 
   /// No description provided for @fuelJournal.
   ///
@@ -193,26 +229,32 @@ abstract class AppLocalizations {
   /// No description provided for @updatePrice.
   ///
   /// In en, this message translates to:
-  /// **'Update Price'**
+  /// **'Update price'**
   String get updatePrice;
 
   /// No description provided for @confirmPrice.
   ///
   /// In en, this message translates to:
-  /// **'Confirm Price'**
+  /// **'Confirm price'**
   String get confirmPrice;
 
   /// No description provided for @buildRoute.
   ///
   /// In en, this message translates to:
-  /// **'Build Route'**
+  /// **'Build route'**
   String get buildRoute;
 
   /// No description provided for @guestMode.
   ///
   /// In en, this message translates to:
-  /// **'Continue as Guest'**
+  /// **'Continue as guest'**
   String get guestMode;
+
+  /// No description provided for @loginOrSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in or sign up'**
+  String get loginOrSignUp;
 
   /// No description provided for @loading.
   ///
@@ -295,8 +337,20 @@ abstract class AppLocalizations {
   /// No description provided for @refuelCount.
   ///
   /// In en, this message translates to:
-  /// **'Refuel count'**
+  /// **'Refuels'**
   String get refuelCount;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updates;
 
   /// No description provided for @totalDistance.
   ///
@@ -379,7 +433,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationSettings.
   ///
   /// In en, this message translates to:
-  /// **'Notification settings'**
+  /// **'Notifications'**
   String get notificationSettings;
 
   /// No description provided for @priceChanged.
@@ -430,6 +484,12 @@ abstract class AppLocalizations {
   /// **'Price confirmed'**
   String get priceConfirmedMsg;
 
+  /// No description provided for @priceSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Price submitted'**
+  String get priceSubmitted;
+
   /// No description provided for @mapkitKeyRequired.
   ///
   /// In en, this message translates to:
@@ -441,6 +501,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in with Google'**
   String get signInWithGoogle;
+
+  /// No description provided for @allFuels.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allFuels;
+
+  /// No description provided for @allBrands.
+  ///
+  /// In en, this message translates to:
+  /// **'All brands'**
+  String get allBrands;
+
+  /// No description provided for @reviewsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reviews'**
+  String reviewsCount(int count);
+
+  /// No description provided for @noPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'No price'**
+  String get noPrice;
+
+  /// No description provided for @filterByBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by brand'**
+  String get filterByBrand;
+
+  /// No description provided for @showStationList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show station list'**
+  String get showStationList;
+
+  /// No description provided for @hideStationList.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide station list'**
+  String get hideStationList;
+
+  /// No description provided for @stalePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Stale'**
+  String get stalePrice;
+
+  /// No description provided for @freshPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh'**
+  String get freshPrice;
+
+  /// No description provided for @hoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h ago'**
+  String hoursAgo(int hours);
+
+  /// No description provided for @dismissBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get dismissBanner;
+
+  /// No description provided for @searchService.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for service'**
+  String get searchService;
+
+  /// No description provided for @locationDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Yerevan, Center'**
+  String get locationDefault;
+
+  /// No description provided for @nearest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest'**
+  String get nearest;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get themeAuto;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @units.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get units;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @driving.
+  ///
+  /// In en, this message translates to:
+  /// **'Driving'**
+  String get driving;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @preferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get preferences;
+
+  /// No description provided for @helpAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & About'**
+  String get helpAbout;
+
+  /// No description provided for @correctingOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Correcting an outdated price'**
+  String get correctingOutdated;
+
+  /// No description provided for @attachPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach photo'**
+  String get attachPhoto;
+
+  /// No description provided for @sortDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get sortDistance;
+
+  /// No description provided for @sortRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get sortRecent;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @removedFromFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from favorites'**
+  String get removedFromFavorites;
+
+  /// No description provided for @nextAchievement.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: Century Club'**
+  String get nextAchievement;
+
+  /// No description provided for @recentAchievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent achievements'**
+  String get recentAchievements;
+
+  /// No description provided for @carWash.
+  ///
+  /// In en, this message translates to:
+  /// **'Car wash'**
+  String get carWash;
+
+  /// No description provided for @directions.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get directions;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String version(String version);
+
+  /// No description provided for @loginSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back!'**
+  String get loginSuccess;
+
+  /// No description provided for @systemNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'System notifications'**
+  String get systemNotifications;
+
+  /// No description provided for @exploreMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore map'**
+  String get exploreMap;
+
+  /// No description provided for @invalidInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid input'**
+  String get invalidInput;
+
+  /// No description provided for @mapNotLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Map not loading?'**
+  String get mapNotLoading;
+
+  /// No description provided for @useListView.
+  ///
+  /// In en, this message translates to:
+  /// **'Use list'**
+  String get useListView;
+
+  /// No description provided for @currentPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Current price'**
+  String get currentPrice;
+
+  /// No description provided for @photoAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo attached'**
+  String get photoAttached;
+
+  /// No description provided for @contributorBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Contributor'**
+  String get contributorBadge;
+
+  /// No description provided for @unitsComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Units settings coming soon'**
+  String get unitsComingSoon;
+
+  /// No description provided for @stationsNearbyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} nearby · {fuel}'**
+  String stationsNearbyCount(int count, String fuel);
 }
 
 class _AppLocalizationsDelegate

@@ -9,7 +9,19 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'FuelMate';
+  String get appTitle => 'CarSpace';
+
+  @override
+  String get appTagline => 'All services on one platform';
+
+  @override
+  String get valuePropStations => 'Find nearby stations';
+
+  @override
+  String get valuePropPrices => 'Community-verified prices';
+
+  @override
+  String get valuePropTrust => 'Trusted contributors';
 
   @override
   String get home => 'Home';
@@ -21,7 +33,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile => 'Profile';
 
   @override
-  String get login => 'Login';
+  String get login => 'Log in';
+
+  @override
+  String get signUp => 'Sign up';
 
   @override
   String get register => 'Register';
@@ -33,10 +48,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get password => 'Password';
 
   @override
-  String get logout => 'Logout';
+  String get logout => 'Log out';
 
   @override
   String get stations => 'Stations';
+
+  @override
+  String get stationsNearby => 'Stations nearby';
 
   @override
   String get fuelJournal => 'Fuel Journal';
@@ -54,16 +72,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favorites => 'Favorites';
 
   @override
-  String get updatePrice => 'Update Price';
+  String get updatePrice => 'Update price';
 
   @override
-  String get confirmPrice => 'Confirm Price';
+  String get confirmPrice => 'Confirm price';
 
   @override
-  String get buildRoute => 'Build Route';
+  String get buildRoute => 'Build route';
 
   @override
-  String get guestMode => 'Continue as Guest';
+  String get guestMode => 'Continue as guest';
+
+  @override
+  String get loginOrSignUp => 'Log in or sign up';
 
   @override
   String get loading => 'Loading...';
@@ -105,7 +126,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalSpent => 'Total spent';
 
   @override
-  String get refuelCount => 'Refuel count';
+  String get refuelCount => 'Refuels';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get updates => 'Updates';
 
   @override
   String get totalDistance => 'Total distance';
@@ -147,7 +174,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get achievementBanners => 'Achievement banners';
 
   @override
-  String get notificationSettings => 'Notification settings';
+  String get notificationSettings => 'Notifications';
 
   @override
   String get priceChanged => 'Price changed';
@@ -174,9 +201,167 @@ class AppLocalizationsEn extends AppLocalizations {
   String get priceConfirmedMsg => 'Price confirmed';
 
   @override
+  String get priceSubmitted => 'Price submitted';
+
+  @override
   String get mapkitKeyRequired =>
       'Map tiles require a Yandex MapKit API key. The station list below still works.';
 
   @override
   String get signInWithGoogle => 'Sign in with Google';
+
+  @override
+  String get allFuels => 'All';
+
+  @override
+  String get allBrands => 'All brands';
+
+  @override
+  String reviewsCount(int count) {
+    return '$count reviews';
+  }
+
+  @override
+  String get noPrice => 'No price';
+
+  @override
+  String get filterByBrand => 'Filter by brand';
+
+  @override
+  String get showStationList => 'Show station list';
+
+  @override
+  String get hideStationList => 'Hide station list';
+
+  @override
+  String get stalePrice => 'Stale';
+
+  @override
+  String get freshPrice => 'Fresh';
+
+  @override
+  String hoursAgo(int hours) {
+    return '${hours}h ago';
+  }
+
+  @override
+  String get dismissBanner => 'Close';
+
+  @override
+  String get searchService => 'Search for service';
+
+  @override
+  String get locationDefault => 'Yerevan, Center';
+
+  @override
+  String get nearest => 'Nearest';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeAuto => 'Auto';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get units => 'Units';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get driving => 'Driving';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get preferences => 'Preferences';
+
+  @override
+  String get helpAbout => 'Help & About';
+
+  @override
+  String get correctingOutdated => 'Correcting an outdated price';
+
+  @override
+  String get attachPhoto => 'Attach photo';
+
+  @override
+  String get sortDistance => 'Distance';
+
+  @override
+  String get sortRecent => 'Recent';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get removedFromFavorites => 'Removed from favorites';
+
+  @override
+  String get nextAchievement => 'Next: Century Club';
+
+  @override
+  String get recentAchievements => 'Recent achievements';
+
+  @override
+  String get carWash => 'Car wash';
+
+  @override
+  String get directions => 'Directions';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String version(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get loginSuccess => 'Welcome back!';
+
+  @override
+  String get systemNotifications => 'System notifications';
+
+  @override
+  String get exploreMap => 'Explore map';
+
+  @override
+  String get invalidInput => 'Invalid input';
+
+  @override
+  String get mapNotLoading => 'Map not loading?';
+
+  @override
+  String get useListView => 'Use list';
+
+  @override
+  String get currentPrice => 'Current price';
+
+  @override
+  String get photoAttached => 'Photo attached';
+
+  @override
+  String get contributorBadge => 'Contributor';
+
+  @override
+  String get unitsComingSoon => 'Units settings coming soon';
+
+  @override
+  String stationsNearbyCount(int count, String fuel) {
+    return '$count nearby · $fuel';
+  }
 }

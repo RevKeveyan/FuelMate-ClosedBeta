@@ -85,8 +85,8 @@ Required for the map screen in the mobile app. The app **builds without a key**,
 2. Open **Services** → **MapKit Mobile SDK**
 3. Create an API key
 4. Restrict the key to your app package:
-   - Android: `com.fuelmate.fuelmate_mobile`
-   - iOS: your bundle ID (when iOS is configured)
+   - Android: `com.carspace.mobile`
+   - iOS: `com.carspace.mobile` (when iOS is configured)
 5. Copy `apps/mobile/android/local.properties.example` to `apps/mobile/android/local.properties`
 6. Add your key:
 
@@ -131,7 +131,7 @@ GOOGLE_CLIENT_ID=123456789-xxxx.apps.googleusercontent.com
 ```
 
 5. For future mobile Google Sign-In, also create an **Android** client:
-   - Package name: `com.fuelmate.fuelmate_mobile`
+   - Package name: `com.carspace.mobile`
    - SHA-1 fingerprint: run `cd apps/mobile/android && ./gradlew signingReport` (or `gradlew.bat signingReport` on Windows)
 
 ### API usage
@@ -158,7 +158,7 @@ Optional. Backend endpoint `POST /api/v1/auth/apple` is implemented with basic J
 5. Set in `apps/api/.env`:
 
 ```env
-APPLE_CLIENT_ID=com.fuelmate.fuelmate_mobile
+APPLE_CLIENT_ID=com.carspace.mobile
 ```
 
 Use your Services ID or bundle identifier depending on your Apple configuration.
@@ -183,7 +183,7 @@ Optional. Without `FCM_SERVER_KEY`, the API logs `FCM mock:` and does not crash.
 1. Go to https://console.firebase.google.com/
 2. **Add project** → follow the wizard
 3. **Add app** → Android:
-   - Package name: `com.fuelmate.fuelmate_mobile`
+   - Package name: `com.carspace.mobile`
    - Download `google-services.json`
    - Place it in `apps/mobile/android/app/google-services.json`
 

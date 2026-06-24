@@ -42,8 +42,14 @@ describe('PriceTrustService', () => {
   });
 
   it('marks old price as expired', () => {
-    const old = new Date(Date.now() - 72 * 60 * 60 * 1000);
+    const old = new Date(Date.now() - 9 * 60 * 60 * 1000);
     expect(service.isExpired(old)).toBe(true);
     expect(service.isExpired(new Date())).toBe(false);
+  });
+
+  it('freshUntil is reportedAt plus freshness window', () => {
+    const reportedAt = new Date('2026-01-01T12:00:00Z');
+    const freshUntil = service.freshUntil(reportedAt);
+    expect(freshUntil.getTime() - reportedAt.getTime()).toBe(8 * 60 * 60 * 1000);
   });
 });

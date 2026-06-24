@@ -35,7 +35,24 @@ export class PricesService {
     const areaAverage = await this.repository.getAreaAverage(stationId, dto.fuelTypeId);
     const recentRejections = await this.repository.getRecentRejections(userId);
 
-    const decision = this.trustService.evaluate({
+    const latestPublished = await this.prisma.priceReport.findFirst({
+      where: {
+        stationId,
+        fuelTypeId: dto.fuelTypeId,
+        status: { in: [PriceStatus.PUBLISHED, PriceStatus.CONFIRMED] },
+      },
+      orderBy: { reportedAt: 'desc' },
+    });
+
+    if (latestPublished && !dto.correctOutdated && this.trustService.isFresh(latestPublished.reportedAt)) {
+      const retryAfter = this.trustService.freshUntil(latestPublished.reportedAt);
+      throw new ConflictException({
+        message: 'price_recently_updated',
+        retryAfter: retryAfter.toISOString(),
+      });
+    }
+
+    let decision = this.trustService.evaluate({
       price: dto.price,
       previousPrice,
       areaAverage,
@@ -43,6 +60,10 @@ export class PricesService {
       hasPhoto: Boolean(dto.photoUrl),
       recentRejections,
     });
+
+    if (dto.correctOutdated) {
+      decision = { status: PriceStatus.PENDING_REVIEW, reason: 'user_reported_outdated' };
+    }
 
     const report = await this.prisma.priceReport.create({
       data: {
@@ -137,10 +158,11 @@ export class PricesService {
   }
 
   async expireStalePrices() {
+    const cutoff = new Date(Date.now() - this.trustService.getFreshnessHours() * 60 * 60 * 1000);
     const stale = await this.prisma.priceReport.findMany({
       where: {
         status: { in: [PriceStatus.PUBLISHED, PriceStatus.CONFIRMED] },
-        reportedAt: { lt: new Date(Date.now() - 48 * 60 * 60 * 1000) },
+        reportedAt: { lt: cutoff },
       },
     });
 

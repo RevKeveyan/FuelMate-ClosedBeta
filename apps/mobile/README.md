@@ -1,4 +1,4 @@
-# FuelMate Mobile
+# CarSpace Mobile
 
 Flutter app for fuel stations, price updates, fuel journal, and statistics.
 
@@ -6,7 +6,7 @@ Flutter app for fuel stations, price updates, fuel journal, and statistics.
 
 - Flutter SDK 3.5+
 - Android SDK (API 26+)
-- Running FuelMate API at `http://10.0.2.2:3005/api/v1` (Android emulator)
+- Running CarSpace API at `http://10.0.2.2:3005/api/v1` (Android emulator)
 
 ## Quick start
 
@@ -53,7 +53,7 @@ Push notifications require Firebase setup. See [docs/testing-setup.md](../../doc
 
 Summary:
 
-1. Firebase Console → Android app `com.fuelmate.fuelmate_mobile`
+1. Firebase Console → Android app `com.carspace.mobile`
 2. Save `google-services.json` to `android/app/` (Gradle plugin auto-applies when file exists)
 3. Set `FCM_SERVER_KEY` in `apps/api/.env`
 

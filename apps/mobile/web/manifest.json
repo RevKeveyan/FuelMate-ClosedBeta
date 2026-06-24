@@ -1,6 +1,6 @@
 {
-    "name": "fuelmate_mobile",
-    "short_name": "fuelmate_mobile",
+    "name": "CarSpace",
+    "short_name": "CarSpace",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

@@ -3,13 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
-import 'package:fuelmate_mobile/core/config/mapkit_config.dart';
-import 'package:fuelmate_mobile/core/perf/perf_tracker.dart';
-import 'package:fuelmate_mobile/core/router/app_router.dart';
-import 'package:fuelmate_mobile/features/auth/providers/auth_provider.dart';
-import 'package:fuelmate_mobile/features/auth/screens/login_screen.dart';
-import 'package:fuelmate_mobile/features/stations/screens/map_screen.dart';
-import 'package:fuelmate_mobile/l10n/app_localizations.dart';
+import 'package:carspace_mobile/core/config/mapkit_config.dart';
+import 'package:carspace_mobile/core/theme/app_theme.dart';
+import 'package:carspace_mobile/core/perf/perf_tracker.dart';
+import 'package:carspace_mobile/core/router/app_router.dart';
+import 'package:carspace_mobile/features/auth/providers/auth_provider.dart';
+import 'package:carspace_mobile/features/auth/screens/login_screen.dart';
+import 'package:carspace_mobile/features/stations/screens/map_screen.dart';
+import 'package:carspace_mobile/l10n/app_localizations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -26,8 +27,9 @@ void main() {
 
   testWidgets('login screen shows email, password, and guest mode', (tester) async {
     await tester.pumpWidget(
-      const ProviderScope(
+      ProviderScope(
         child: MaterialApp(
+          theme: AppTheme.light,
           localizationsDelegates: [
             AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
@@ -42,8 +44,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(TextField), findsNWidgets(2));
-    expect(find.text('Login'), findsOneWidget);
-    expect(find.text('Continue as Guest'), findsOneWidget);
+    expect(find.text('Log in'), findsOneWidget);
+    expect(find.text('Continue as guest'), findsOneWidget);
   });
 
   testWidgets('guest redirect to login for protected route', (tester) async {
@@ -57,6 +59,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp.router(
+          theme: AppTheme.light,
           localizationsDelegates: const [
             AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
@@ -70,15 +73,16 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Login'), findsOneWidget);
+    expect(find.text('Log in'), findsOneWidget);
   });
 
   testWidgets('map screen shows list fallback without MapKit key', (tester) async {
     MapKitConfig.setCachedForTest(false);
 
     await tester.pumpWidget(
-      const ProviderScope(
+      ProviderScope(
         child: MaterialApp(
+          theme: AppTheme.light,
           localizationsDelegates: [
             AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,

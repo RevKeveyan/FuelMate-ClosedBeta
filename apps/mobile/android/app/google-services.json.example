@@ -1,5 +1,5 @@
 {
-  "_comment": "Download real google-services.json from Firebase Console and save as google-services.json (same folder). Package name: com.example.fuelmate_mobile",
+  "_comment": "Download real google-services.json from Firebase Console and save as google-services.json (same folder). Package name: com.carspace.mobile",
   "project_info": {
     "project_number": "REPLACE_ME",
     "project_id": "REPLACE_ME",
@@ -10,7 +10,7 @@
       "client_info": {
         "mobilesdk_app_id": "REPLACE_ME",
         "android_client_info": {
-          "package_name": "com.example.fuelmate_mobile"
+          "package_name": "com.carspace.mobile"
         }
       },
       "oauth_client": [],

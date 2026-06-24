@@ -1,4 +1,4 @@
-package com.fuelmate.fuelmate_mobile
+package com.carspace.mobile
 
 import android.app.Application
 import com.yandex.mapkit.MapKitFactory

@@ -11,6 +11,8 @@ class StationListItem {
     required this.longitude,
     required this.distanceM,
     required this.avgRating,
+    required this.reviewCount,
+    required this.brand,
     required this.prices,
   });
 
@@ -23,6 +25,8 @@ class StationListItem {
       longitude: (json['longitude'] as num).toDouble(),
       distanceM: json['distanceM'] as int? ?? 0,
       avgRating: (json['avgRating'] as num?)?.toDouble() ?? 0,
+      reviewCount: json['reviewCount'] as int? ?? 0,
+      brand: json['brand'] as String?,
       prices: (json['prices'] as List<dynamic>?)
               ?.map((p) => StationPrice.fromJson(p as Map<String, dynamic>))
               .toList() ??
@@ -37,21 +41,58 @@ class StationListItem {
   final double longitude;
   final int distanceM;
   final double avgRating;
+  final int reviewCount;
+  final String? brand;
   final List<StationPrice> prices;
+
+  StationPrice? priceForFuel(String fuelCode) {
+    for (final price in prices) {
+      if (price.fuelCode == fuelCode) return price;
+    }
+    return null;
+  }
 }
 
 class StationPrice {
-  StationPrice({required this.fuelCode, required this.price});
+  StationPrice({
+    required this.fuelCode,
+    required this.price,
+    this.reportedAt,
+    this.isStale = false,
+    this.trustStatus,
+    this.freshUntil,
+  });
 
   factory StationPrice.fromJson(Map<String, dynamic> json) {
+    DateTime? reportedAt;
+    final rawReportedAt = json['reportedAt'];
+    if (rawReportedAt is String) {
+      reportedAt = DateTime.tryParse(rawReportedAt);
+    }
+    DateTime? freshUntil;
+    final rawFreshUntil = json['freshUntil'];
+    if (rawFreshUntil is String) {
+      freshUntil = DateTime.tryParse(rawFreshUntil);
+    }
     return StationPrice(
       fuelCode: json['fuelCode'] as String,
       price: (json['price'] as num).toDouble(),
+      reportedAt: reportedAt,
+      isStale: json['isStale'] as bool? ?? false,
+      trustStatus: json['trustStatus'] as String?,
+      freshUntil: freshUntil,
     );
   }
 
   final String fuelCode;
   final double price;
+  final DateTime? reportedAt;
+  final bool isStale;
+  final String? trustStatus;
+  final DateTime? freshUntil;
+
+  bool get isMissing => trustStatus == 'missing';
+  bool get needsUpdate => isStale || trustStatus == 'stale' || trustStatus == 'missing';
 }
 
 class StationsState {
@@ -75,14 +116,21 @@ class StationsNotifier extends StateNotifier<StationsState> {
 
   final Dio _dio;
 
-  Future<void> loadNearby({required double lat, required double lng, String? fuelType}) async {
+  Future<void> loadNearby({
+    required double lat,
+    required double lng,
+    String? fuelType,
+    String? brand,
+    int radius = 5000,
+  }) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final response = await _dio.get('/stations', queryParameters: {
         'lat': lat,
         'lng': lng,
-        'radius': 5000,
+        'radius': radius,
         if (fuelType != null) 'fuelType': fuelType,
+        if (brand != null) 'brand': brand,
       });
       final list = (response.data as List<dynamic>)
           .map((e) => StationListItem.fromJson(e as Map<String, dynamic>))
@@ -98,4 +146,6 @@ final stationsProvider = StateNotifierProvider<StationsNotifier, StationsState>(
   return StationsNotifier(ref.watch(dioProvider));
 });
 
-final selectedFuelTypeProvider = StateProvider<String?>((_) => 'AI-95');
+final selectedFuelTypeProvider = StateProvider<String?>((_) => null);
+final selectedBrandProvider = StateProvider<String?>((_) => null);
+final stationListPanelOpenProvider = StateProvider<bool>((_) => true);

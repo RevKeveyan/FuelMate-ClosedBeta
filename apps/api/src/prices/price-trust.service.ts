@@ -16,8 +16,22 @@ export interface PriceDecision {
   reason: string;
 }
 
+export const DEFAULT_PRICE_FRESHNESS_HOURS = 8;
+
 @Injectable()
 export class PriceTrustService {
+  getFreshnessHours(): number {
+    const fromEnv = Number(process.env.PRICE_FRESHNESS_HOURS);
+    return Number.isFinite(fromEnv) && fromEnv > 0 ? fromEnv : DEFAULT_PRICE_FRESHNESS_HOURS;
+  }
+
+  freshUntil(reportedAt: Date): Date {
+    return new Date(reportedAt.getTime() + this.getFreshnessHours() * 60 * 60 * 1000);
+  }
+
+  isFresh(reportedAt: Date, now = new Date()): boolean {
+    return !this.isExpired(reportedAt, now);
+  }
   evaluate(input: PriceDecisionInput): PriceDecision {
     const { price, previousPrice, areaAverage, trustScore, hasPhoto, recentRejections } = input;
 
@@ -53,7 +67,7 @@ export class PriceTrustService {
 
   isExpired(reportedAt: Date, now = new Date()): boolean {
     const hours = (now.getTime() - reportedAt.getTime()) / (1000 * 60 * 60);
-    return hours > 48;
+    return hours > this.getFreshnessHours();
   }
 }
 

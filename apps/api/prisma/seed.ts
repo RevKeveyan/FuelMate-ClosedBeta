@@ -24,7 +24,14 @@ const ACHIEVEMENTS = [
   { code: 'fuel_entries_10', titleRu: '10 заправок', titleEn: '10 refuels', titleHy: '10 լիցքավորում', descriptionRu: '10 записей в журнале', descriptionEn: '10 journal entries', descriptionHy: '10 մատյան գրառում' },
 ];
 
-const STATIONS = [
+const STATIONS: Array<{
+  name: string;
+  address: string;
+  lat: number;
+  lng: number;
+  brand: string;
+  extraFuels?: string[];
+}> = [
   { name: 'Yerevan Center Fuel 1', address: 'Amiryan 1, Yerevan', lat: 40.1772, lng: 44.5035, brand: 'FuelMate' },
   { name: 'Yerevan Center Fuel 2', address: 'Mashtots 10, Yerevan', lat: 40.1811, lng: 44.5142, brand: 'FuelMate' },
   { name: 'Yerevan North Fuel', address: 'Komitas 25, Yerevan', lat: 40.2056, lng: 44.5198, brand: 'Ararat Oil' },
@@ -45,6 +52,9 @@ const STATIONS = [
   { name: 'Yerevan Station Fuel', address: 'Railway Station, Yerevan', lat: 40.1798, lng: 44.5089, brand: 'Flash' },
   { name: 'Yerevan Market Fuel', address: 'GUM Market, Yerevan', lat: 40.1712, lng: 44.5123, brand: 'Ararat Oil' },
   { name: 'Yerevan Tech Fuel', address: 'Technopark, Yerevan', lat: 40.1567, lng: 44.4678, brand: 'FuelMate' },
+  { name: 'Gulf Yerevan Central', address: 'Tigran Mets 15, Yerevan', lat: 40.179, lng: 44.509, brand: 'Gulf', extraFuels: ['LPG', 'METHANE', 'GAS'] },
+  { name: 'Gulf Yerevan North', address: 'Baghramyan 55, Yerevan', lat: 40.1985, lng: 44.4945, brand: 'Gulf', extraFuels: ['LPG', 'METHANE'] },
+  { name: 'Gulf Yerevan South', address: 'Arshakunyats 22, Yerevan', lat: 40.158, lng: 44.492, brand: 'Gulf', extraFuels: ['LPG', 'METHANE', 'AI-95'] },
 ];
 
 async function ensureRole(name: RoleName) {
@@ -146,6 +156,15 @@ async function main() {
   const ai95 = await prisma.fuelType.findUnique({ where: { code: 'AI-95' } });
   const ai92 = await prisma.fuelType.findUnique({ where: { code: 'AI-92' } });
   const diesel = await prisma.fuelType.findUnique({ where: { code: 'DIESEL' } });
+  const lpg = await prisma.fuelType.findUnique({ where: { code: 'LPG' } });
+  const methane = await prisma.fuelType.findUnique({ where: { code: 'METHANE' } });
+  const gas = await prisma.fuelType.findUnique({ where: { code: 'GAS' } });
+
+  const fuelByCode = new Map(
+    [ai95, ai92, diesel, lpg, methane, gas]
+      .filter((ft): ft is NonNullable<typeof ft> => ft != null)
+      .map((ft) => [ft.code, ft] as const),
+  );
 
   for (const s of STATIONS) {
     const brand = await prisma.brand.upsert({
@@ -155,6 +174,12 @@ async function main() {
     });
 
     const existing = await prisma.station.findFirst({ where: { name: s.name } });
+    const baseFuels = [ai95, ai92, diesel].filter((ft): ft is NonNullable<typeof ft> => ft != null);
+    const extraFuels = (s.extraFuels ?? [])
+      .map((code) => fuelByCode.get(code))
+      .filter((ft): ft is NonNullable<typeof ft> => ft != null);
+    const fuelIds = [...new Map([...baseFuels, ...extraFuels].map((ft) => [ft.id, ft])).values()];
+
     const station = existing ?? await prisma.station.create({
       data: {
         name: s.name,
@@ -164,14 +189,20 @@ async function main() {
         brandId: brand.id,
         openingHours: { mon: '00:00-24:00', sun: '00:00-24:00' },
         fuels: {
-          create: [
-            ...(ai95 ? [{ fuelTypeId: ai95.id }] : []),
-            ...(ai92 ? [{ fuelTypeId: ai92.id }] : []),
-            ...(diesel ? [{ fuelTypeId: diesel.id }] : []),
-          ],
+          create: fuelIds.map((ft) => ({ fuelTypeId: ft.id })),
         },
       },
     });
+
+    if (existing && extraFuels.length > 0) {
+      for (const ft of extraFuels) {
+        await prisma.stationFuel.upsert({
+          where: { stationId_fuelTypeId: { stationId: station.id, fuelTypeId: ft.id } },
+          update: {},
+          create: { stationId: station.id, fuelTypeId: ft.id },
+        });
+      }
+    }
 
     await prisma.$executeRaw`
       UPDATE stations
@@ -215,6 +246,23 @@ async function main() {
             data: { priceReportId: pendingReport.id, status: 'open' },
           });
         }
+      }
+    }
+
+    if (lpg && s.brand === 'Gulf' && (s.extraFuels ?? []).includes('LPG')) {
+      const existingLpgPrices = await prisma.priceReport.count({
+        where: { stationId: station.id, fuelTypeId: lpg.id },
+      });
+      if (existingLpgPrices === 0) {
+        await prisma.priceReport.create({
+          data: {
+            stationId: station.id,
+            fuelTypeId: lpg.id,
+            userId: user.id,
+            price: s.name === 'Gulf Yerevan Central' ? 280 : 285,
+            status: PriceStatus.PUBLISHED,
+          },
+        });
       }
     }
   }

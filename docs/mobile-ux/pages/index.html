@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarSpace — Screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Manrope',system-ui,sans-serif;background:#F4F6F2;color:#15244C;padding:48px 24px 64px}
+.wrap{max-width:1080px;margin:0 auto}
+.head{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.logo{width:46px;height:46px;border-radius:13px;background:#1B7F5C;display:flex;align-items:center;justify-content:center}
+.logo span{width:18px;height:18px;border-radius:5px;background:#fff}
+h1{font-size:30px;letter-spacing:-.6px}
+.sub{color:#6B7589;font-weight:600;font-size:14px;margin-top:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:32px}
+a.card{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #E6E9E2;border-radius:16px;padding:18px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+a.card:hover{border-color:#1B7F5C;transform:translateY(-2px)}
+.num{flex:none;width:42px;height:42px;border-radius:12px;background:#DCEFE6;color:#0E5A3F;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.card .t{font-weight:800;font-size:15.5px}
+.card .r{font-size:12px;color:#6B7589;font-weight:600;margin-top:2px;font-family:ui-monospace,Menlo,monospace}
+.kit .num{background:#15244C;color:#fff}
+.foot{color:#9AA3B2;font-size:12.5px;font-weight:600;margin-top:36px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="logo"><span></span></div>
+    <div>
+      <h1>CarSpace — App Screens</h1>
+      <div class="sub">8 mobile screens · light &amp; dark · fully interactive · works offline</div>
+    </div>
+  </div>
+  <div class="grid">
+    <a class="card" href="01-Map-Home.html"><div class="num">01</div><div><div class="t">Map (Home)</div><div class="r">/home</div></div></a>
+    <a class="card" href="02-Login.html"><div class="num">02</div><div><div class="t">Login</div><div class="r">/login</div></div></a>
+    <a class="card" href="03-Station-Detail.html"><div class="num">03</div><div><div class="t">Station Detail</div><div class="r">/stations/:id</div></div></a>
+    <a class="card" href="04-Update-Price.html"><div class="num">04</div><div><div class="t">Update Price</div><div class="r">/stations/:id/update-price</div></div></a>
+    <a class="card" href="05-Profile.html"><div class="num">05</div><div><div class="t">Profile</div><div class="r">/profile</div></div></a>
+    <a class="card" href="06-Settings.html"><div class="num">06</div><div><div class="t">Settings</div><div class="r">/settings</div></div></a>
+    <a class="card" href="07-Activity.html"><div class="num">07</div><div><div class="t">Activity Center</div><div class="r">/activity</div></div></a>
+    <a class="card" href="08-Favorites.html"><div class="num">08</div><div><div class="t">Favorites</div><div class="r">/favorites</div></div></a>
+    <a class="card kit" href="00-Icon-Kit.html"><div class="num">✦</div><div><div class="t">Icon Kit</div><div class="r">73 Material Symbols</div></div></a>
+  </div>
+  <div class="foot">
+    Each file is self-contained — double-click to open in any browser, no server needed.<br>
+    Icons: Material Symbols Rounded (Apache 2.0). The Icon Kit page embeds the full font and works fully offline.
+  </div>
+</div>
+</body>
+</html>

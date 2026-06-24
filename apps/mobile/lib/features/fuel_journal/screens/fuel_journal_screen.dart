@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../../core/network/dio_provider.dart';
+import '../../../core/widgets/cs_back_header.dart';
+import '../../../core/widgets/cs_screen_scaffold.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../fuel_types/providers/fuel_types_provider.dart';
 
@@ -105,34 +108,40 @@ class _FuelJournalScreenState extends ConsumerState<FuelJournalScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.fuelJournal),
-        actions: [
-          IconButton(icon: const Icon(Icons.add), onPressed: _showAddForm),
+    return CsScreenScaffold(
+      body: Column(
+        children: [
+          CsBackHeader(
+            title: l10n.fuelJournal,
+            actions: [
+              IconButton(icon: const Icon(Symbols.add), onPressed: _showAddForm),
+            ],
+          ),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : _entries.isEmpty
+                    ? Center(child: Text(l10n.noEntries))
+                    : ListView.builder(
+                        itemCount: _entries.length,
+                        itemBuilder: (_, i) {
+                          final e = _entries[i];
+                          return ListTile(
+                            title: Text('${e['quantity']} L — ${e['totalAmount']} AMD'),
+                            subtitle: Text(
+                              'Odometer: ${e['odometer']}'
+                              '${e['consumptionPer100'] != null ? ' | ${(e['consumptionPer100'] as num).toStringAsFixed(2)} L/100km' : ''}',
+                            ),
+                            trailing: IconButton(
+                              icon: const Icon(Symbols.close),
+                              onPressed: () => _delete(e['id'] as String),
+                            ),
+                          );
+                        },
+                      ),
+          ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _entries.isEmpty
-              ? Center(child: Text(l10n.noEntries))
-              : ListView.builder(
-                  itemCount: _entries.length,
-                  itemBuilder: (_, i) {
-                    final e = _entries[i];
-                    return ListTile(
-                      title: Text('${e['quantity']} L — ${e['totalAmount']} AMD'),
-                      subtitle: Text(
-                        'Odometer: ${e['odometer']}'
-                        '${e['consumptionPer100'] != null ? ' | ${(e['consumptionPer100'] as num).toStringAsFixed(2)} L/100km' : ''}',
-                      ),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => _delete(e['id'] as String),
-                      ),
-                    );
-                  },
-                ),
     );
   }
 }

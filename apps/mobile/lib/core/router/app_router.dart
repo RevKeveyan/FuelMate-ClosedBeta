@@ -13,6 +13,8 @@ import '../../features/favorites/screens/favorites_screen.dart';
 import '../../features/cars/screens/cars_screen.dart';
 import '../../features/fuel_journal/screens/fuel_journal_screen.dart';
 import '../../features/statistics/screens/statistics_screen.dart';
+import '../../l10n/app_localizations.dart';
+import '../widgets/cs_bottom_nav.dart';
 
 bool _requiresAuth(String path) {
   if (path.contains('/update-price')) return true;
@@ -25,6 +27,10 @@ bool _requiresAuth(String path) {
     '/settings',
   };
   return protected.contains(path);
+}
+
+bool _showBottomNav(String path) {
+  return path == '/profile' || path == '/favorites';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -73,36 +79,27 @@ class MainShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final path = GoRouterState.of(context).uri.path;
+    final l10n = AppLocalizations.of(context)!;
+    final showNav = _showBottomNav(path);
+
     return Scaffold(
       body: child,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _indexFromLocation(GoRouterState.of(context).uri.path),
-        onDestinationSelected: (index) {
-          switch (index) {
-            case 0:
-              context.go('/home');
-            case 1:
-              context.go('/profile');
-          }
-        },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.map), label: 'Map'),
-          NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
-        ],
-      ),
+      bottomNavigationBar: showNav
+          ? CsBottomNav(
+              selectedIndex: 1,
+              mapLabel: l10n.map,
+              profileLabel: l10n.profile,
+              onTap: (index) {
+                switch (index) {
+                  case 0:
+                    context.go('/home');
+                  case 1:
+                    context.go('/profile');
+                }
+              },
+            )
+          : null,
     );
-  }
-
-  int _indexFromLocation(String path) {
-    if (path.startsWith('/profile') ||
-        path.startsWith('/fuel') ||
-        path.startsWith('/activity') ||
-        path.startsWith('/settings') ||
-        path.startsWith('/favorites') ||
-        path.startsWith('/cars') ||
-        path.startsWith('/statistics')) {
-      return 1;
-    }
-    return 0;
   }
 }

@@ -4,23 +4,25 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/app_localizations.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/locale_provider.dart';
+import 'core/theme/theme_mode_provider.dart';
 import 'core/perf/perf_tracker.dart';
 import 'core/notifications/fcm_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   PerfTracker.mark('app_start');
-  runApp(const ProviderScope(child: FuelMateApp()));
+  runApp(const ProviderScope(child: CarSpaceApp()));
 }
 
-class FuelMateApp extends ConsumerStatefulWidget {
-  const FuelMateApp({super.key});
+class CarSpaceApp extends ConsumerStatefulWidget {
+  const CarSpaceApp({super.key});
 
   @override
-  ConsumerState<FuelMateApp> createState() => _FuelMateAppState();
+  ConsumerState<CarSpaceApp> createState() => _CarSpaceAppState();
 }
 
-class _FuelMateAppState extends ConsumerState<FuelMateApp> {
+class _CarSpaceAppState extends ConsumerState<CarSpaceApp> {
   @override
   void initState() {
     super.initState();
@@ -33,11 +35,15 @@ class _FuelMateAppState extends ConsumerState<FuelMateApp> {
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
+    final themePreference = ref.watch(themeModeProvider);
+    final locale = ref.watch(localeProvider);
 
     return MaterialApp.router(
-      title: 'FuelMate',
+      title: 'CarSpace',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
+      themeMode: themePreference.themeMode,
+      locale: locale,
       routerConfig: router,
       localizationsDelegates: const [
         AppLocalizations.delegate,

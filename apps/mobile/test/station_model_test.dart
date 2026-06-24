@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fuelmate_mobile/features/stations/providers/stations_provider.dart';
+import 'package:carspace_mobile/features/stations/providers/stations_provider.dart';
 
 void main() {
   test('StationListItem parses json', () {
